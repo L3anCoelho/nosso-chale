@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Nosso Chalé</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- TELA INICIAL -->
+  <section id="screen-title" class="screen active">
+    <canvas id="title-canvas"></canvas>
+    <div class="title-content">
+      <p class="ornament">✦ ❦ ✦</p>
+      <h1>Nosso Chalé</h1>
+      <p class="subtitle">Um pequeno mundo para todos os nossos grandes sonhos.</p>
+      <div class="title-buttons">
+        <button id="btn-online-resume" class="wood-btn" hidden>Voltar ao chalé online</button>
+        <button id="btn-continue" class="wood-btn" hidden>Continuar nossa história</button>
+        <button id="btn-start" class="wood-btn">Começar nossa história</button>
+      </div>
+      <p class="form-error title-error" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- CRIAÇÃO DOS PERSONAGENS -->
+  <section id="screen-creator" class="screen">
+    <div class="paper-panel creator">
+      <header class="creator-head">
+        <p id="creator-step" class="eyebrow"></p>
+        <h2 id="creator-title"></h2>
+      </header>
+      <div class="creator-body">
+        <div class="preview-col">
+          <div class="preview-frame">
+            <canvas id="preview-canvas" width="150" height="232"></canvas>
+          </div>
+          <div class="preview-tools">
+            <button type="button" id="btn-rotate" class="small-btn">↻ girar</button>
+            <button type="button" id="btn-walk" class="small-btn">andar</button>
+          </div>
+          <label class="name-field">
+            <span>Nome</span>
+            <input id="char-name" type="text" maxlength="18" placeholder="Como você se chama?" autocomplete="off">
+          </label>
+        </div>
+        <div id="creator-options" class="options-col"></div>
+      </div>
+      <footer class="creator-foot">
+        <button id="btn-creator-back" class="wood-btn ghost">Voltar</button>
+        <button id="btn-creator-next" class="wood-btn">Continuar</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- APRESENTAÇÃO DO CASAL -->
+  <section id="screen-couple" class="screen">
+    <div class="paper-panel couple">
+      <p class="eyebrow">era uma vez</p>
+      <h2 id="couple-names"></h2>
+      <div class="preview-frame wide">
+        <canvas id="couple-canvas" width="200" height="166"></canvas>
+      </div>
+      <p class="couple-text">A lareira já está acesa. Só faltam vocês dois.</p>
+      <div class="couple-buttons">
+        <button id="btn-couple-back" class="wood-btn ghost">Ajustar personagens</button>
+        <button id="btn-enter" class="wood-btn">Entrar no nosso chalé</button>
+        <button id="btn-online" class="wood-btn">Jogar online</button>
+      </div>
+      <p class="form-error" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- CHALÉ ONLINE: convite e "quem é você" -->
+  <section id="screen-online" class="screen">
+    <div class="paper-panel online-panel">
+      <p class="eyebrow">chalé online</p>
+      <h2 id="online-names"></h2>
+      <div id="online-invite" class="invite" hidden>
+        <p>Mande este link pra quem vai entrar no chalé com você:</p>
+        <div class="invite-row">
+          <input id="invite-link" type="text" readonly aria-label="Link do convite">
+          <button type="button" id="btn-copy" class="small-btn">copiar</button>
+        </div>
+        <p id="invite-file-note" class="invite-note" hidden>Esse link só funciona depois que o jogo estiver publicado (GitHub Pages).</p>
+      </div>
+      <p class="who-q">Quem é você neste aparelho?</p>
+      <div id="online-who" class="model-list who-list"></div>
+      <p id="online-error" class="form-error" role="alert"></p>
+      <div class="couple-buttons">
+        <button id="btn-online-back" class="wood-btn ghost">Voltar</button>
+        <button id="btn-online-enter" class="wood-btn">Entrar no chalé</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOGO -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas"></canvas>
+
+    <div class="hud hud-top">
+      <div class="hud-left">
+        <div class="hud-clock" id="hud-clock">--:--</div>
+        <div id="hud-online" class="hud-online" hidden>
+          <i class="dot"></i><span id="hud-online-text"></span>
+          <button id="btn-invite" class="hud-btn small">convidar</button>
+        </div>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-sound" class="hud-btn" aria-expanded="false">som</button>
+        <button id="btn-help" class="hud-btn">controles</button>
+        <button id="btn-edit-chars" class="hud-btn">personagens</button>
+        <button id="btn-home" class="hud-btn">início</button>
+      </div>
+      <div id="sound-panel" class="sound-panel" hidden>
+        <label><input type="checkbox" id="snd-fire"> Lareira</label>
+        <input type="range" id="vol-fire" min="0" max="100" aria-label="Volume da lareira">
+        <label><input type="checkbox" id="snd-rain"> Chuva</label>
+        <input type="range" id="vol-rain" min="0" max="100" aria-label="Volume da chuva">
+      </div>
+    </div>
+
+    <div id="controls-hint" class="controls-hint">
+      <div><b id="hint-name-1"></b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar · <kbd>E</kbd> interagir</div>
+      <div><b id="hint-name-2"></b> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> andar · <kbd>Enter</kbd> interagir</div>
+      <div class="hint-online"><b id="hint-me"></b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas andar · <kbd>E</kbd> interagir</div>
+    </div>
+
+    <div id="toast" class="toast" role="status"><p></p></div>
+
+    <div id="touch-controls" class="touch-controls">
+      <div class="pad" data-player="0">
+        <span class="pad-name"></span>
+        <div class="dpad">
+          <button data-dir="up">▲</button>
+          <button data-dir="left">◀</button>
+          <button data-dir="right">▶</button>
+          <button data-dir="down">▼</button>
+          <button data-act class="act">E</button>
+        </div>
+      </div>
+      <div class="pad" data-player="1">
+        <span class="pad-name"></span>
+        <div class="dpad">
+          <button data-dir="up">▲</button>
+          <button data-dir="left">◀</button>
+          <button data-dir="right">▶</button>
+          <button data-dir="down">▼</button>
+          <button data-act class="act">E</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MURAL DE SONHOS -->
+    <div id="mural" class="overlay" aria-hidden="true">
+      <div class="board">
+        <header class="board-head">
+          <h2>Nosso Mural de Sonhos</h2>
+          <p id="board-count"></p>
+          <button id="btn-mural-close" class="board-close">✕ <span>voltar ao chalé</span></button>
+        </header>
+        <div id="board-columns" class="board-columns"></div>
+      </div>
+
+      <div id="letter" class="letter-wrap" aria-hidden="true">
+        <form id="letter-form" class="letter" novalidate>
+          <i class="pin"></i>
+          <h3 id="letter-title"></h3>
+          <label>Nosso sonho
+            <input id="f-title" type="text" maxlength="80" placeholder="Ex.: ver a neve juntos">
+          </label>
+          <label>Conta mais
+            <textarea id="f-desc" maxlength="800" rows="4" placeholder="Como a gente imagina esse momento?"></textarea>
+          </label>
+          <div class="letter-row">
+            <label>Quem sonhou
+              <select id="f-author"></select>
+            </label>
+            <label>Onde fixar
+              <select id="f-cat"></select>
+            </label>
+          </div>
+          <label>Para quando? <small>(opcional)</small>
+            <input id="f-date" type="date">
+          </label>
+          <p id="f-error" class="form-error" role="alert"></p>
+          <div class="letter-buttons">
+            <button type="button" id="btn-letter-cancel" class="ink-btn">deixa pra depois</button>
+            <button type="submit" class="ink-btn strong">fixar no mural</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="confirm" class="letter-wrap" aria-hidden="true">
+        <div class="letter small">
+          <i class="pin"></i>
+          <h3>Tirar do mural?</h3>
+          <p id="confirm-text"></p>
+          <div class="letter-buttons">
+            <button type="button" id="btn-confirm-no" class="ink-btn">manter</button>
+            <button type="button" id="btn-confirm-yes" class="ink-btn strong">excluir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
