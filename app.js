@@ -1,24 +1,115 @@
-/* =========================================================
-   NOSSO CHALÉ — jogo 2D em pixel art (Vanilla JS + Canvas)
+/* <------------------------------------------------------------------------>
+   ARQUIVO: app.js
+   NOSSO CHALÉ: jogo 2D em pixel art (JavaScript puro + Canvas).
    Tudo é desenhado por código: não há imagens nem áudios externos.
+   Todo o jogo fica dentro do bloco (() => { ... })(); logo abaixo deste mapa.
 
-   Índice:
-    1. Utilidades e armazenamento
-    2. Sprites dos personagens
-    3. Criador de personagens
-    4. Tela inicial
-    5. O chalé: mapa, móveis e colisões
-    6. Jogadores, movimento e câmera
-    7. Sistema de interação por proximidade
-    8. Renderização, luz e partículas
-    9. Mural de sonhos
-   10. Som ambiente (Web Audio, sintetizado)
-   11. Entrada, telas e loop principal
-   ========================================================= */
+   MAPA DESTE ARQUIVO (procure com Ctrl+F, ex.: [JS-05])
+   [JS-01] UTILIDADES E ARMAZENAMENTO
+         [JS-01.1] Atalhos e funções de apoio
+         [JS-01.2] Gerador com semente e criação de canvas
+         [JS-01.3] Armazenamento no navegador (KEYS e Store)
+   [JS-02] SPRITES DOS PERSONAGENS
+         [JS-02.1] Modelos e carregamento das imagens
+         [JS-02.2] Desenhar um personagem (drawModel)
+         [JS-02.3] Direção de 8 lados (dirFrom)
+   [JS-03] CRIADOR DE PERSONAGENS E TELA DO CASAL
+         [JS-03.1] Criador de personagens (Creator)
+         [JS-03.2] Validação dos personagens (sanitizeChars)
+         [JS-03.3] Tela de apresentação do casal (drawCouple)
+         [JS-03.4] Coração em pixel art (drawHeart)
+   [JS-04] TELA INICIAL
+         [JS-04.1] Cena animada (Title)
+   [JS-05] O CHALÉ: MAPA, MÓVEIS E COLISÕES
+         [JS-05.1] Tamanho da sala e colisões (ROOM, SOLIDS)
+         [JS-05.2] Luzes do ambiente (LIGHTS)
+         [JS-05.3] Pintura do fundo da sala (paintRoom)
+         [JS-05.4] Posição das janelas (WINDOWS)
+         [JS-05.5] Móveis (buildFurniture)
+         [JS-05.6] O gato (drawCat)
+         [JS-05.7] A casa: cômodos novos (World, rooms/*.js)
+   [JS-06] JOGADORES, MOVIMENTO E CÂMERA
+         [JS-06.1] Estado do jogo (Game)
+         [JS-06.2] Criação dos jogadores (Game.setCharacters)
+         [JS-06.3] Movimento dos jogadores (Game.update)
+         [JS-06.4] Câmera (Game.updateCamera)
+         [JS-06.5] Partículas (Game.updateParticles)
+         [JS-06.6] Colisão com os móveis (collides, moveWithCollision)
+   [JS-07] INTERAÇÕES POR PROXIMIDADE
+         [JS-07.1] Lista de interações (INTERACTABLES)
+         [JS-07.2] Achar e usar a interação mais próxima
+         [JS-07.3] Sofá (SEATS, sitDown, standUp)
+         [JS-07.4] Mensagens na tela (say)
+   [JS-08] RENDERIZAÇÃO, LUZ, FOGO E PARTÍCULAS
+         [JS-08.1] Fogo da lareira (fireBuf, updateFire)
+         [JS-08.2] Janelas, chuva e relógio de parede
+         [JS-08.3] Desenho de cada quadro (render)
+         [JS-08.4] Camada de luz e sombra (drawLighting)
+         [JS-08.5] Rótulos e indicações na tela (drawLabels)
+   [JS-09] MURAL DE SONHOS
+         [JS-09.1] Categorias (CATEGORIES)
+         [JS-09.2] Dados e salvamento (Mural.load, Mural.save)
+         [JS-09.3] Abrir e fechar o mural
+         [JS-09.4] Desenhar o mural e os bilhetes (render, noteEl)
+         [JS-09.5] Ações e formulário do bilhete (handle, openLetter, submit)
+   [JS-10] SOM AMBIENTE
+         [JS-10.1] Configuração e início do áudio (Sound.init, Sound.ensure)
+         [JS-10.2] Canais de som, volumes e estalos (channel, apply, update)
+   [JS-11] MODO ONLINE (SUPABASE): CANAL, POSIÇÃO E PRESENÇA
+         [JS-11.1] Configuração do Supabase (ONLINE_CFG)
+         [JS-11.2] Estado e acesso ao Supabase (backend, rpc, session, link)
+         [JS-11.3] Criar, carregar e salvar o chalé (chale_create, chale_get...)
+         [JS-11.4] Entrar no chalé e abrir o canal (start, connect)
+         [JS-11.5] Presença e saída (track, disconnect, leave, onPresence)
+         [JS-11.6] Avisos de mudança e posição recebida (onChars, onPos)
+         [JS-11.7] Enviar e mostrar a posição do outro jogador (send, updateRemote)
+   [JS-12] CONVERSA: TEXTO (BALÕES SOBRE OS PERSONAGENS)
+         [JS-12.1] Limites e limpeza das mensagens (CHAT_MAX, cleanChatText, cleanChatMsg)
+         [JS-12.2] Enviar e receber mensagens (Chat.send, Chat.allow, Chat.onRemote)
+         [JS-12.3] Abrir/minimizar e ligação dos botões (Chat.toggle, Chat.bind, Chat.passArrows)
+         [JS-12.4] Painel com animação (setPanel)
+         [JS-12.5] Balões: criar, empilhar e apagar (Bubbles.say, Bubbles.dismiss, Bubbles.drop)
+         [JS-12.6] Balões: seguir o personagem na tela (Bubbles.place, Bubbles.layout)
+   [JS-13] CONVERSA: VOZ (WEBRTC)
+         [JS-13.1] Servidores e constantes (ICE_SERVERS, SILENCE, IS_IOS)
+         [JS-13.2] Estado da voz (Voice)
+         [JS-13.3] Entrar e sair da voz (join, leave)
+         [JS-13.4] Microfone (toggleMic, retryMic)
+         [JS-13.5] Saída de áudio, volume e indicador de quem fala
+         [JS-13.6] Presença e sinalização (onPresence, onSignal)
+         [JS-13.7] Conexão WebRTC: um único RTCPeerConnection por sala
+         [JS-13.8] Interface da voz (statusText, ui, panel, bind)
+         [JS-13.9] Avisos de erro do microfone (micProblem)
+   [JS-14] CONVERSA: LIGAÇÃO COM O CHALÉ ONLINE (COMMS)
+   [JS-15] MODO ONLINE (CONTINUAÇÃO): HUD E TELA DO CONVITE
+         [JS-15.1] Apoio e HUD online (cleanDreams, setNames, updateOnlineHud)
+         [JS-15.2] Tela do convite (OnlineScreen)
+         [JS-15.3] Botão ocupado e mensagens de erro (withBusy)
+         [JS-15.4] Abrir o convite pelo link (openInviteFromLink)
+   [JS-16] ENTRADA, TELAS E LOOP PRINCIPAL
+         [JS-16.1] Teclas e estado da entrada (Input)
+         [JS-16.2] Telas e funções de apoio (showScreen, savedChars, showHint, resize)
+         [JS-16.3] Ligação dos eventos (bindEvents): teclado
+         [JS-16.4] bindEvents: controles de toque
+         [JS-16.5] bindEvents: botões das telas
+         [JS-16.6] bindEvents: botões do topo do jogo (HUD)
+         [JS-16.7] bindEvents: conversa e voz
+         [JS-16.8] bindEvents: mural
+         [JS-16.9] Loop de animação (loop)
+         [JS-16.10] Inicialização (init)
+   <------------------------------------------------------------------------> */
 (() => {
 'use strict';
 
-/* ---------- 1. Utilidades e armazenamento ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-01] UTILIDADES E ARMAZENAMENTO
+   O que faz: Atalhos usados no jogo todo ($, clamp, lerp, rand...), gerador
+              de números com semente, criação de canvas e leitura/gravação de
+              dados no navegador (localStorage).
+   Para alterar: Nomes das chaves salvas em KEYS; funções de apoio como clamp,
+                 rand e uid.
+   <------------------------------------------------------------------------> */
+// <--- [JS-01.1] Atalhos e funções de apoio --->
 const $ = (sel) => document.querySelector(sel);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -26,6 +117,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+// <--- [JS-01.2] Gerador com semente e criação de canvas --->
 // Gerador pseudoaleatório com semente: o cenário sai igual em toda visita
 function seeded(seed) {
   return () => {
@@ -39,6 +131,7 @@ function makeCanvas(w, h) {
   return c;
 }
 
+// <--- [JS-01.3] Armazenamento no navegador (KEYS e Store) --->
 const KEYS = { chars: 'nossoChale.personagens', dreams: 'nossoChale.sonhos', sound: 'nossoChale.som', online: 'nossoChale.online' };
 const Store = {
   get(key, fallback) {
@@ -52,10 +145,18 @@ const Store = {
     catch { return false; }
   }
 };
+/* <------ FIM [JS-01] UTILIDADES E ARMAZENAMENTO ------> */
 
-/* ---------- 2. Sprites dos personagens ----------
-   Folhas em sprites/<modelo>.png: 4 quadros (colunas) x 8 direções (linhas).
-   A arte é usada no tamanho original e reduzida só na hora de desenhar. */
+/* <------------------------------------------------------------------------>
+   [JS-02] SPRITES DOS PERSONAGENS
+   O que faz: Carrega as folhas de sprites (sprites/<modelo>.png: 4 quadros em
+              colunas x 8 direções em linhas) e desenha um personagem. A arte
+              é usada no tamanho original e reduzida só na hora de desenhar.
+   Para alterar: MODELS (modelos disponíveis), SPR_SCALE (tamanho do
+                 personagem no chalé) e DEFAULT_CHARS (nomes e modelos
+                 iniciais).
+   <------------------------------------------------------------------------> */
+// <--- [JS-02.1] Modelos e carregamento das imagens --->
 const DIR8 = ['sul', 'sudoeste', 'oeste', 'noroeste', 'norte', 'nordeste', 'leste', 'sudeste'];  // ordem das linhas
 const MODELS = {
   masculino: { label: 'Masculino', src: 'sprites/masculino.png', fw: 110, fh: 220, foot: 215, top: 16,
@@ -75,6 +176,7 @@ function loadModels() {
   })));
 }
 
+// <--- [JS-02.2] Desenhar um personagem (drawModel) --->
 /** Desenha um quadro com os pés no ponto (x, y). frame = null usa a pose parada. */
 function drawModel(g, m, dir, frame, x, y, scale) {
   if (!m || !m.img) return;
@@ -87,14 +189,23 @@ function drawModel(g, m, dir, frame, x, y, scale) {
   g.imageSmoothingEnabled = smooth;
 }
 
+// <--- [JS-02.3] Direção de 8 lados (dirFrom) --->
 /** Direção de 8 lados a partir do movimento. */
 function dirFrom(dx, dy) {
   if (dy < 0) return dx < 0 ? 'noroeste' : dx > 0 ? 'nordeste' : 'norte';
   if (dy > 0) return dx < 0 ? 'sudoeste' : dx > 0 ? 'sudeste' : 'sul';
   return dx < 0 ? 'oeste' : 'leste';
 }
+/* <------ FIM [JS-02] SPRITES DOS PERSONAGENS ------> */
 
-/* ---------- 3. Criador de personagens ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-03] CRIADOR DE PERSONAGENS E TELA DO CASAL
+   O que faz: Telas para criar os dois personagens (nome, modelo), validação
+              desses dados e a tela "era uma vez" que apresenta o casal.
+   Para alterar: Textos e opções do criador em Creator; regras de validação em
+                 sanitizeChars; desenho da tela do casal em drawCouple.
+   <------------------------------------------------------------------------> */
+// <--- [JS-03.1] Criador de personagens (Creator) --->
 const Creator = {
   index: 0,
   draft: [],
@@ -162,6 +273,7 @@ const Creator = {
   }
 };
 
+// <--- [JS-03.2] Validação dos personagens (sanitizeChars) --->
 function sanitizeChars(data) {
   if (!Array.isArray(data) || data.length !== 2) return null;
   return data.map((c, i) => {
@@ -173,6 +285,7 @@ function sanitizeChars(data) {
   });
 }
 
+// <--- [JS-03.3] Tela de apresentação do casal (drawCouple) --->
 function drawCouple(t) {
   const c = $('#couple-canvas'), g = c.getContext('2d');
   g.clearRect(0, 0, c.width, c.height);
@@ -185,14 +298,23 @@ function drawCouple(t) {
   drawHeart(g, 93, 26 + Math.round(Math.sin(t / 450) * 2), '#d9534f', 2);
 }
 
+// <--- [JS-03.4] Coração em pixel art (drawHeart) --->
 function drawHeart(g, x, y, color, s = 1) {
   g.fillStyle = color;
   ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'].forEach((row, j) => {
     for (let i = 0; i < 7; i++) if (row[i] === '1') g.fillRect(x + i * s, y + j * s, s, s);
   });
 }
+/* <------ FIM [JS-03] CRIADOR DE PERSONAGENS E TELA DO CASAL ------> */
 
-/* ---------- 4. Tela inicial: floresta, chalé e neve ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-04] TELA INICIAL
+   O que faz: Desenha a cena animada da tela inicial: floresta, montanhas,
+              lua, o chalé com fumaça na chaminé e a neve.
+   Para alterar: Cores e elementos da paisagem dentro de Title (lua,
+                 montanhas, chalé, fumaça, neve).
+   <------------------------------------------------------------------------> */
+// <--- [JS-04.1] Cena animada (Title) --->
 const Title = {
   c: null, g: null, bg: null, w: 0, h: 0, flakes: [], scale: 3,
   resize() {
@@ -279,16 +401,37 @@ const Title = {
     g.globalAlpha = 1;
   }
 };
+/* <------ FIM [JS-04] TELA INICIAL ------> */
 
-/* ---------- 5. O chalé: mapa, móveis e colisões ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-05] O CHALÉ: MAPA, MÓVEIS E COLISÕES
+   O que faz: Define o tamanho da sala, o que bloqueia a passagem (SOLIDS), as
+              luzes, pinta o fundo (piso, paredes, tapetes, janelas), os
+              móveis e o gato. SOLIDS e LIGHTS também recebem as paredes, os
+              móveis e as luzes dos outros cômodos (cozinha, quarto, banheiro,
+              escritório e varanda), que vêm de rooms/*.js (ver [JS-05.7]).
+   Para alterar: Posição dos móveis que bloqueiam em SOLIDS; luzes em LIGHTS;
+                 desenho de cada móvel em buildFurniture; fundo em paintRoom.
+                 Cômodos novos e seus móveis: arquivos em rooms/ (rooms/README.md).
+   <------------------------------------------------------------------------> */
+// <--- [JS-05.1] Tamanho da sala e colisões (ROOM, SOLIDS) --->
 const ROOM = { w: 512, h: 352, wall: 104, side: 12, bottom: 16 };
+
+// A casa (rooms/world.js + rooms/*.js): a sala continua na origem do mundo (0,0 a 512,352) e
+// os outros cômodos ficam em volta. Sem esses arquivos o jogo não tem mapa: avisa e para.
+const World = window.ChaleWorld;
+if (!World || !World.rooms.varanda || !World.paint) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.querySelector('.subtitle');
+    if (el) el.textContent = 'Não encontrei a pasta "rooms" (e "assets") ao lado do index.html. Coloque-as lá e recarregue a página.';
+  });
+  return;
+}
+const WB = World.bounds();    // limites da casa inteira: { x, y, w, h }
 
 // Retângulos sólidos (em pixels do mundo). Para criar um móvel com colisão, basta somar aqui.
 const SOLIDS = [
-  { x: 0, y: 0, w: ROOM.w, h: ROOM.wall },                          // parede do fundo
-  { x: 0, y: 0, w: ROOM.side, h: ROOM.h },                          // parede esquerda
-  { x: ROOM.w - ROOM.side, y: 0, w: ROOM.side, h: ROOM.h },         // parede direita
-  { x: 0, y: ROOM.h - ROOM.bottom, w: ROOM.w, h: ROOM.bottom },     // parede da frente
+  ...World.wallSolids('sala'),       // paredes da sala (com o vão de cada porta); ver rooms/sala.js
   { x: 106, y: 104, w: 76, h: 12 },  // estante
   { x: 206, y: 104, w: 100, h: 22 }, // lareira
   { x: 222, y: 180, w: 68, h: 24 },  // mesa de centro
@@ -304,7 +447,10 @@ const SOLIDS = [
   { x: 398, y: 206, w: 78, h: 30 },  // escrivaninha
   { x: 310, y: 104, w: 14, h: 10 },  // cesto de lenha
 ];
+// paredes (com portas) e móveis dos outros cômodos
+for (const id of World.order) if (id !== 'sala') SOLIDS.push(...World.solids(id));
 
+// <--- [JS-05.2] Luzes do ambiente (LIGHTS) --->
 // Luzes do ambiente: posição, raio e intensidade da oscilação
 const LIGHTS = [
   { x: 256, y: 120, r: 230, color: '255,150,60',  a: 1,   flicker: .14 },  // lareira
@@ -315,9 +461,12 @@ const LIGHTS = [
   { x: 102, y: 48,  r: 95,  color: '255,185,95',  a: .7,  flicker: .06 },  // lanterna
   { x: 374, y: 56,  r: 100, color: '255,200,130', a: .55, flicker: .03 },  // arandela do mural
 ];
+// cada luz só ilumina dentro do próprio cômodo (clip); as da sala ficam na sala
+LIGHTS.forEach(l => { l.clip = { x: 0, y: 0, w: ROOM.w, h: ROOM.h }; l.room = 'sala'; });
+for (const id of World.order) if (id !== 'sala') LIGHTS.push(...World.lights(id));
 
-let roomBg = null;
-
+// <--- [JS-05.3] Pintura do fundo da sala (paintRoom) --->
+/* Pinta a sala original (inalterada). As portas são abertas depois, por rooms/paint.js (P.doors). */
 function paintRoom() {
   const c = makeCanvas(ROOM.w, ROOM.h), g = c.getContext('2d'), r = seeded(42);
   const R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -416,8 +565,10 @@ function paintRoom() {
   return c;
 }
 
+// <--- [JS-05.4] Posição das janelas (WINDOWS) --->
 const WINDOWS = [36, 432];
 
+// <--- [JS-05.5] Móveis (buildFurniture) --->
 /* Móveis desenhados com ordenação por profundidade (y da base). */
 function buildFurniture() {
   const list = [];
@@ -425,7 +576,9 @@ function buildFurniture() {
     const c = makeCanvas(w, h), g = c.getContext('2d');
     const R = (col, rx, ry, rw, rh) => { g.fillStyle = col; g.fillRect(rx, ry, rw, rh); };
     paint(R, g);
-    list.push({ img: c, x, y, base });
+    const item = { img: c, x, y, base };
+    list.push(item);
+    return item;
   };
 
   // estante com livros
@@ -452,7 +605,7 @@ function buildFurniture() {
   });
 
   // lareira de pedra (o fogo é desenhado por cima, a cada quadro)
-  add(200, 0, 112, 130, 126, (R) => {
+  const hearth = add(200, 0, 112, 130, 126, (R) => {
     const r = seeded(5);
     R('rgba(10,3,0,.35)', 6, 120, 106, 10);
     R('#4e433e', 22, 0, 68, 58);
@@ -477,6 +630,7 @@ function buildFurniture() {
     // lenha
     R('#4a2513', 36, 112, 40, 6); R('#6b3a1d', 42, 107, 30, 6); R('#c08a55', 72, 107, 3, 6); R('#c08a55', 36, 112, 3, 6);
   });
+  hearth.fire = true;      // o fogo animado é desenhado por cima deste móvel (render)
 
   // cesto de lenha
   add(306, 92, 24, 26, 114, (R) => {
@@ -571,6 +725,7 @@ function buildFurniture() {
   return list;
 }
 
+// <--- [JS-05.6] O gato (drawCat) --->
 /* O gato: dorme no tapete pequeno, sem colisão */
 function drawCat(g, t) {
   const b = Math.sin(t / 900) > 0 ? 1 : 0, x = 420, y = 254;
@@ -590,7 +745,32 @@ function drawCat(g, t) {
   }
 }
 
-/* ---------- 6. Jogadores, movimento e câmera ---------- */
+// <--- [JS-05.7] A casa: cômodos novos (World, rooms/*.js) --->
+/* Os cômodos novos (cozinha, quarto, banheiro, escritório e varanda) são DADOS em rooms/<id>.js:
+   tamanho, portas, móveis provisórios com colisão, luzes, janelas e interações. O desenho provisório
+   fica em rooms/paint.js. Aqui só se junta tudo: o fundo estático da casa inteira (a sala original
+   é pintada por paintRoom e ganha as portas) e a lista de móveis ordenados por profundidade.
+   Chamada na inicialização e de novo quando os sprites definitivos (assets/manifest.js) carregam. */
+let worldBg = null;       // { canvas, x, y }: fundo estático da casa, com o canto em (x, y) no mundo
+function buildWorld() {
+  worldBg = World.paint.compose(paintRoom());
+  Game.furniture = buildFurniture().concat(World.paint.objects());
+}
+/* <------ FIM [JS-05] O CHALÉ: MAPA, MÓVEIS E COLISÕES ------> */
+
+/* <------------------------------------------------------------------------>
+   [JS-06] JOGADORES, MOVIMENTO E CÂMERA
+   O que faz: Guarda os dois personagens, move cada um pelas teclas ou toques
+              (8 direções), controla a câmera (que percorre a casa inteira) e as
+              partículas e impede de atravessar paredes e móveis.
+   Para alterar: Regras de movimento em Game.update; zoom e seguimento da
+                 câmera em Game.updateCamera; caixa de colisão em collides.
+   <------------------------------------------------------------------------> */
+// <--- [JS-06.1] Estado do jogo (Game) --->
+// Quanto a câmera mostra a mais do que antes: 1.3 = campo de visão 30% maior (zoom mais afastado).
+// Para voltar ao enquadramento antigo use 1; para ver ainda mais, aumente.
+const CAM_EXPAND = 1.3;
+
 const Game = {
   players: [],
   furniture: [],
@@ -601,6 +781,7 @@ const Game = {
   me: 0,              // no online: qual personagem este aparelho controla
   light: null, lctx: null,
 
+  // <--- [JS-06.2] Criação dos jogadores (Game.setCharacters) --->
   setCharacters(chars) {
     const starts = [{ x: 154, y: 310 }, { x: 358, y: 310 }];
     this.players = chars.map((cfg, i) => ({
@@ -608,9 +789,11 @@ const Game = {
       x: starts[i].x, y: starts[i].y, dir: 'norte', dirHold: 0,
       walk: 0, moving: false, seat: null, standPos: null, target: null, hidden: false
     }));
+    this.cam.x = 256; this.cam.y = 176;     // os dois começam na sala: a câmera já nasce lá
     setNames(chars);
   },
 
+  // <--- [JS-06.3] Movimento dos jogadores (Game.update) --->
   update(dt) {
     const speed = 92;
     const online = this.mode === 'online';
@@ -646,25 +829,55 @@ const Game = {
     this.updateParticles(dt);
   },
 
-  /* Câmera: centraliza entre os dois e aproxima/afasta para manter ambos na tela. */
+  // <--- [JS-06.4] Câmera (Game.updateCamera) --->
+  /* Câmera da casa inteira. O zoom mínimo enquadra uma área do tamanho da sala (como sempre foi),
+     mas nunca mais afastado do que cabe dentro da casa: assim a tela não mostra o que está fora do
+     mapa. Perto um do outro, a câmera fica entre os dois e aproxima/afasta para manter ambos na tela
+     (igual a antes). Longe (cômodos diferentes): no online ela passa a seguir só o seu personagem,
+     com transição suave; no mesmo aparelho ela afasta o zoom, até a casa toda se preciso, para
+     caber os dois. Quando o foco está dentro de um cômodo só, a câmera enquadra aquele cômodo
+     (a sala fica enquadrada como sempre foi) e desliza para o próximo ao passar pela porta.
+     Em qualquer caso, nunca passa das bordas da casa. */
   updateCamera(dt) {
     const c = $('#game-canvas'), vw = c.width, vh = c.height;
+    const online = this.mode === 'online';
     let [a, b] = this.players;
     if (a.hidden) a = b;            // no online, enquanto o outro não chega, a câmera segue só você
     if (b.hidden) b = a;
-    const fit = Math.min(vw / ROOM.w, vh / ROOM.h);
-    const needW = Math.abs(a.x - b.x) + 270, needH = Math.abs(a.y - b.y) + 310;
-    const z = clamp(Math.min(vw / needW, vh / needH), fit, fit * 1.5);
+    const zRoom = Math.min(vw / (ROOM.w * CAM_EXPAND), vh / (ROOM.h * CAM_EXPAND));   // enquadra uma sala, com folga
+    const zCover = Math.max(vw / WB.w, vh / WB.h);                     // o menor zoom que ainda não sai da casa
+    const zFit = Math.min(vw / WB.w, vh / WB.h);                       // enquadra a casa inteira
+    const zMin = Math.max(zRoom, zCover);
+    const needW = Math.abs(a.x - b.x) + 270 * CAM_EXPAND, needH = Math.abs(a.y - b.y) + 310 * CAM_EXPAND;
+    let z = Math.min(vw / needW, vh / needH), fx = (a.x + b.x) / 2, fy = (a.y + b.y) / 2;
+    const ra = World.roomAt(a.x, a.y), rb = World.roomAt(b.x, b.y);
+    let frame = ra && ra === rb ? ra : null;                           // cômodo que enquadra a câmera (se houver um só)
+    if (online) {
+      const me = this.players[this.me];
+      const k = Math.max(needW / (vw / zMin), needH / (vh / zMin));    // > 1: a dupla já não cabe numa tela
+      const w = clamp((k - 1) / .4, 0, 1);
+      fx = lerp(fx, me.x, w); fy = lerp(fy, me.y, w);
+      if (w >= 1) frame = World.roomAt(me.x, me.y);
+      z = clamp(z, zMin, zMin * 1.5);
+    } else {
+      z = clamp(z, zFit, zMin * 1.5);
+      if (z < zMin - .001) frame = null;                               // afastou para caber os dois: sem enquadrar
+    }
     const s = 1 - Math.exp(-4 * dt);
     this.cam.z = lerp(this.cam.z, z, s);
     const hw = vw / this.cam.z / 2, hh = vh / this.cam.z / 2;
-    let tx = (a.x + b.x) / 2, ty = (a.y + b.y) / 2 - 24;
-    tx = hw * 2 >= ROOM.w ? ROOM.w / 2 : clamp(tx, hw, ROOM.w - hw);
-    ty = hh * 2 >= ROOM.h ? ROOM.h / 2 : clamp(ty, hh, ROOM.h - hh);
+    let tx = fx, ty = fy - 24;
+    if (frame) {                                                       // dentro do cômodo (ou centrado nele, se a tela for maior)
+      tx = hw * 2 >= frame.w ? frame.x + frame.w / 2 : clamp(tx, frame.x + hw, frame.x + frame.w - hw);
+      ty = hh * 2 >= frame.h ? frame.y + frame.h / 2 : clamp(ty, frame.y + hh, frame.y + frame.h - hh);
+    }
+    tx = hw * 2 >= WB.w ? WB.x + WB.w / 2 : clamp(tx, WB.x + hw, WB.x + WB.w - hw);   // e nunca fora da casa
+    ty = hh * 2 >= WB.h ? WB.y + WB.h / 2 : clamp(ty, WB.y + hh, WB.y + WB.h - hh);
     this.cam.x = lerp(this.cam.x, tx, s);
     this.cam.y = lerp(this.cam.y, ty, s);
   },
 
+  // <--- [JS-06.5] Partículas (Game.updateParticles) --->
   updateParticles(dt) {
     const ps = this.particles;
     if (Math.random() < dt * 14) ps.push({ kind: 'ember', x: rand(238, 274), y: rand(98, 112), vx: rand(-8, 8), vy: rand(-32, -14), life: 0, max: rand(.7, 1.8) });
@@ -683,6 +896,7 @@ const Game = {
   }
 };
 
+// <--- [JS-06.6] Colisão com os móveis (collides, moveWithCollision) --->
 /* Colisão: caixa nos pés, resolvida um eixo por vez (permite deslizar nos móveis). */
 function collides(x, y) {
   const bx = x - 7, by = y - 7, bw = 14, bh = 8;
@@ -695,11 +909,19 @@ function moveWithCollision(p, dx, dy) {
     if (!collides(p.x, p.y + dy / steps)) p.y += dy / steps;
   }
 }
+/* <------ FIM [JS-06] JOGADORES, MOVIMENTO E CÂMERA ------> */
 
-/* ---------- 7. Sistema de interação por proximidade ----------
-   Para criar uma interação nova, adicione um objeto a INTERACTABLES:
-   { id, zone: {x, y, w, h}, onInteract(player, index) }
-   "zone" é a área do chão em que o personagem precisa estar. */
+/* <------------------------------------------------------------------------>
+   [JS-07] INTERAÇÕES POR PROXIMIDADE
+   O que faz: Lista o que dá para fazer perto de cada objeto (mural, sofá
+              etc.), controla o sentar no sofá e mostra mensagens curtas na
+              tela.
+   Para alterar: Para criar uma interação nova, adicione um objeto em
+                 INTERACTABLES: { id, zone: {x, y, w, h}, onInteract(player,
+                 index) }; "zone" é a área do chão em que o personagem precisa
+                 estar. Textos de aviso em say().
+   <------------------------------------------------------------------------> */
+// <--- [JS-07.1] Lista de interações (INTERACTABLES) --->
 const INTERACTABLES = [
   { id: 'mural',   zone: { x: 326, y: 104, w: 100, h: 42 }, onInteract: () => Mural.open() },
   { id: 'lareira', zone: { x: 200, y: 124, w: 112, h: 38 }, onInteract: () => say([
@@ -735,7 +957,13 @@ const INTERACTABLES = [
       say(['Prrrrrr...', 'Ele abriu um olho, aprovou o casal e voltou a dormir.', 'Entrou pra família sem pedir licença.']);
   } },
 ];
+// interações dos outros cômodos (textos e zonas em rooms/<id>.js)
+for (const id of World.order) {
+  if (id === 'sala') continue;
+  for (const it of World.interactions(id)) INTERACTABLES.push({ id: it.id, zone: it.zone, onInteract: () => say(it.say) });
+}
 
+// <--- [JS-07.2] Achar e usar a interação mais próxima --->
 function findInteractable(p) {
   if (p.seat) return null;
   let best = null, bestD = Infinity;
@@ -758,6 +986,7 @@ function interact(i, fallback) {
   if (p.target) p.target.onInteract(p, i);
 }
 
+// <--- [JS-07.3] Sofá (SEATS, sitDown, standUp) --->
 const SEATS = [{ x: 228, taken: null }, { x: 284, taken: null }];
 function sitDown(p) {
   const free = SEATS.filter(s => !s.taken).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
@@ -777,6 +1006,7 @@ function standUp(p) {
   p.x = p.standPos.x; p.y = p.standPos.y;
 }
 
+// <--- [JS-07.4] Mensagens na tela (say) --->
 let toastTimer = 0;
 function say(messages) {
   const el = $('#toast'), p = el.querySelector('p');
@@ -787,8 +1017,18 @@ function say(messages) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
 }
+/* <------ FIM [JS-07] INTERAÇÕES POR PROXIMIDADE ------> */
 
-/* ---------- 8. Renderização, luz e partículas ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-08] RENDERIZAÇÃO, LUZ, FOGO E PARTÍCULAS
+   O que faz: Desenha cada quadro do jogo: fogo da lareira, janelas com chuva,
+              relógio, móveis e personagens por profundidade, sombra, luzes e
+              textos flutuantes.
+   Para alterar: Aparência do fogo em updateFire; janelas e chuva em
+                 drawWindows; ordem de desenho e efeitos em render; escuridão
+                 e brilho das luzes em drawLighting.
+   <------------------------------------------------------------------------> */
+// <--- [JS-08.1] Fogo da lareira (fireBuf, updateFire) --->
 const fireBuf = { w: 48, h: 40, heat: new Uint8Array(48 * 40), canvas: null, img: null, acc: 0 };
 
 /* Fogo clássico por propagação de calor: cada pixel "sobe" esfriando um pouco. */
@@ -821,19 +1061,26 @@ function updateFire(dt) {
   f.canvas.getContext('2d').putImageData(f.img, 0, 0);
 }
 
+// <--- [JS-08.2] Janelas, chuva e relógio de parede --->
 const rainDrops = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), v: rand(.7, 1.4) }));
-function drawWindows(g, t, hour) {
+/* Uma janela (ou a vista da varanda): céu pela hora do dia, floresta, chuva e, se quiser, caixilho
+   e cortinas. Com x=wx, y=32, w=56, h=48 e cortinas é exatamente a janela original da sala. */
+function drawWindow(g, t, hour, win) {
+  const { x, y, w, h } = win;
   const night = hour < 6 || hour >= 19, dusk = hour >= 17 && hour < 19;
   const sky = night ? ['#101a33', '#1d2b4c'] : dusk ? ['#7a3e4d', '#e08a52'] : ['#8fb3bd', '#cfe0d4'];
-  for (const wx of WINDOWS) {
-    const x = wx, y = 32, w = 56, h = 48;
-    g.save();
-    g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.save();
+  g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (win.lit) {                                        // janela vista de fora: o brilho da sala acesa
+    g.fillStyle = '#e9b866'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#ffe3a0'; g.fillRect(x + 3, y + 3, w - 6, h - 6);
+  } else {
     g.fillStyle = sky[0]; g.fillRect(x, y, w, h);
-    g.fillStyle = sky[1]; g.fillRect(x, y + 20, w, h);
-    if (night) { g.fillStyle = '#f3dfae'; g.fillRect(x + 40, y + 7, 7, 7); }
-    for (let i = 0; i < 6; i++) {
-      const tx = x + i * 11 + 2, th = 26 + (i * 7) % 15;
+    g.fillStyle = sky[1]; g.fillRect(x, y + Math.round(h * 20 / 48), w, h);
+    if (night) { g.fillStyle = '#f3dfae'; g.fillRect(x + w - 16, y + 7, 7, 7); }
+    const n = Math.ceil(w / 11), sc = h / 48;
+    for (let i = 0; i < n; i++) {
+      const tx = x + i * 11 + 2, th = Math.round((26 + (i * 7) % 15) * sc);
       g.fillStyle = night ? '#0c1710' : i % 2 ? '#2e4a30' : '#213a26';
       for (let k = 0; k < th; k++) {
         const half = Math.floor(k / 3.6) + (k % 8 > 4 ? 2 : 0);
@@ -846,13 +1093,29 @@ function drawWindows(g, t, hour) {
       g.fillRect(Math.floor(x + dp.x * w), Math.floor(y + yy * h), 1, 4);
     }
     g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x + 6, y, 8, h);
-    g.restore();
-    g.fillStyle = '#5c3820'; g.fillRect(x + 27, y, 3, h); g.fillRect(x, y + 23, w, 3);
-    // cortinas
-    g.fillStyle = '#8d3222'; g.fillRect(x - 7, 26, 13, 57); g.fillRect(x + w - 6, 26, 13, 57);
-    g.fillStyle = '#632015'; g.fillRect(x - 3, 26, 3, 57); g.fillRect(x + w, 26, 3, 57);
-    g.fillStyle = '#f0c069'; g.fillRect(x - 7, 58, 13, 3); g.fillRect(x + w - 6, 58, 13, 3);
   }
+  g.restore();
+  if (win.kind === 'vista') {                           // a vista não tem caixilho: só uma sombra do guarda-corpo
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y, w, 3);
+    return;
+  }
+  g.fillStyle = '#5c3820';
+  if (w >= 30) g.fillRect(x + Math.floor(w / 2) - 1, y, 3, h);
+  g.fillRect(x, y + Math.floor(h / 2) - 1, w, 3);
+  if (win.curtain) {                                    // cortinas
+    const cy = y - 6, ch = h + 9, tie = y + Math.round(h * 26 / 48);
+    g.fillStyle = '#8d3222'; g.fillRect(x - 7, cy, 13, ch); g.fillRect(x + w - 6, cy, 13, ch);
+    g.fillStyle = '#632015'; g.fillRect(x - 3, cy, 3, ch); g.fillRect(x + w, cy, 3, ch);
+    g.fillStyle = '#f0c069'; g.fillRect(x - 7, tie, 13, 3); g.fillRect(x + w - 6, tie, 13, 3);
+  }
+}
+const SALA_WINDOWS = WINDOWS.map(x => ({ x, y: 32, w: 56, h: 48, curtain: true }));
+const HOUSE_WINDOWS = [];      // janelas e vistas dos outros cômodos (rooms/<id>.js), em coordenadas do mundo
+for (const id of World.order) HOUSE_WINDOWS.push(...World.windows(id), ...World.views(id));
+/* `v` = área visível do mundo {x0, y0, x1, y1}: o que está fora da tela nem é desenhado */
+function drawWindows(g, t, hour, v) {
+  for (const win of SALA_WINDOWS.concat(HOUSE_WINDOWS))
+    if (win.x < v.x1 + 8 && win.x + win.w > v.x0 - 8 && win.y < v.y1 + 8 && win.y + win.h > v.y0 - 8) drawWindow(g, t, hour, win);
 }
 
 function drawClock(g, now) {
@@ -868,6 +1131,7 @@ function drawClock(g, now) {
   hand(now.getMinutes() / 60, 8.5, 1);
 }
 
+// <--- [JS-08.3] Desenho de cada quadro (render) --->
 function flickerOf(l, t, i) {
   return 1 + l.flicker * (Math.sin(t / 131 + i * 2) * .5 + Math.sin(t / 317 + i) * .35 + Math.sin(t / 61 + i * 5) * .15);
 }
@@ -882,15 +1146,17 @@ function render(t) {
   g.imageSmoothingEnabled = false;
 
   const now = new Date();
-  g.drawImage(roomBg, 0, 0);
-  drawWindows(g, t, now.getHours());
+  // área visível do mundo: só se desenha o que aparece na tela
+  const view = { x0: x - c.width / z / 2, x1: x + c.width / z / 2, y0: y - c.height / z / 2, y1: y + c.height / z / 2 };
+  g.drawImage(worldBg.canvas, worldBg.x, worldBg.y);
+  drawWindows(g, t, now.getHours(), view);
 
   // ordenação por profundidade: móveis e personagens pelo y da base
-  const items = Game.furniture.map(f => ({
+  const items = Game.furniture.filter(f => f.x < view.x1 && f.x + f.img.width > view.x0 && f.y < view.y1 && f.y + f.img.height > view.y0).map(f => ({
     base: f.base,
     draw: () => {
       g.drawImage(f.img, f.x, f.y);
-      if (f.base === 126) g.drawImage(fireBuf.canvas, 4, 4, 40, 36, 231, 77, 50, 40); // fogo na lareira
+      if (f.fire) g.drawImage(fireBuf.canvas, 4, 4, 40, 36, 231, 77, 50, 40); // fogo na lareira
     }
   }));
   for (const p of Game.players) {
@@ -909,7 +1175,7 @@ function render(t) {
   items.sort((a, b) => a.base - b.base).forEach(it => it.draw());
 
   drawClock(g, now);
-  drawLighting(g, t, ox, oy, z);
+  drawLighting(g, t, now.getHours(), view);
 
   // partículas e efeitos luminosos, por cima da sombra
   for (const p of Game.particles) {
@@ -927,40 +1193,57 @@ function render(t) {
   // indicações em coordenadas de tela (texto nítido)
   g.setTransform(1, 0, 0, 1, 0, 0);
   drawLabels(g, ox, oy, z, t);
+  Bubbles.place(ox, oy, z);                     // balões de conversa (DOM) seguem os personagens
 }
 
+// <--- [JS-08.4] Camada de luz e sombra (drawLighting) --->
 /* Camada de luz: escurece levemente a sala e "fura" a sombra onde há fontes de luz. */
-function drawLighting(g, t, ox, oy, z) {
-  if (!Game.light) { Game.light = makeCanvas(ROOM.w / 2, ROOM.h / 2); Game.lctx = Game.light.getContext('2d'); }
+/* A camada de luz cobre a casa inteira (em meia resolução). Cada cômodo tem a sua cor de ambiente
+   (a da sala é a de sempre) e cada luz só clareia dentro do próprio cômodo. */
+function ambientOf(room, hour) {
+  const a = room.theme.ambient;
+  if (a && a.outdoor) return hour < 6 || hour >= 19 ? '#5d6486' : hour >= 17 ? '#a58a8c' : '#d2cbbb';   // varanda: segue a hora
+  return a || '#9d8070';
+}
+function drawLighting(g, t, hour, view) {
+  if (!Game.light) { Game.light = makeCanvas(Math.ceil(WB.w / 2), Math.ceil(WB.h / 2)); Game.lctx = Game.light.getContext('2d'); }
   const l = Game.lctx;
-  l.setTransform(.5, 0, 0, .5, 0, 0);
+  l.setTransform(.5, 0, 0, .5, -WB.x * .5, -WB.y * .5);
   l.globalCompositeOperation = 'source-over';
-  l.fillStyle = '#9d8070';
-  l.fillRect(0, 0, ROOM.w, ROOM.h);
+  for (const room of World.list()) { l.fillStyle = ambientOf(room, hour); l.fillRect(room.x, room.y, room.w, room.h); }
   l.globalCompositeOperation = 'lighter';
+  const seen = LIGHTS.map(s => s.x + s.r > view.x0 && s.x - s.r < view.x1 && s.y + s.r > view.y0 && s.y - s.r < view.y1);
+  const clipTo = (ctx, c) => { ctx.save(); ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip(); };
   LIGHTS.forEach((s, i) => {
+    if (!seen[i]) return;
     const f = flickerOf(s, t, i), r = s.r * f;
     const gr = l.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
     gr.addColorStop(0, `rgba(${s.color},${.75 * s.a * f})`);
     gr.addColorStop(.5, `rgba(${s.color},${.3 * s.a * f})`);
     gr.addColorStop(1, `rgba(${s.color},0)`);
+    clipTo(l, s.clip);
     l.fillStyle = gr; l.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+    l.restore();
   });
   g.save();
   g.imageSmoothingEnabled = true;
   g.globalCompositeOperation = 'multiply';
-  g.drawImage(Game.light, 0, 0, ROOM.w, ROOM.h);
+  g.drawImage(Game.light, WB.x, WB.y, WB.w, WB.h);
   g.globalCompositeOperation = 'lighter';
   LIGHTS.forEach((s, i) => {
+    if (!seen[i]) return;
     const f = flickerOf(s, t, i), r = s.r * .55 * f;
     const gr = g.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
     gr.addColorStop(0, `rgba(${s.color},${.13 * s.a * f})`);
     gr.addColorStop(1, `rgba(${s.color},0)`);
+    clipTo(g, s.clip);
     g.fillStyle = gr; g.fillRect(s.x - r, s.y - r, r * 2, r * 2);
+    g.restore();
   });
   g.restore();
 }
 
+// <--- [JS-08.5] Rótulos e indicações na tela (drawLabels) --->
 function drawLabels(g, ox, oy, z, t) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const cw = g.canvas.width;
@@ -991,8 +1274,17 @@ function drawLabels(g, ox, oy, z, t) {
     g.fillText(text, bx + w / 2, by + h / 2);
   });
 }
+/* <------ FIM [JS-08] RENDERIZAÇÃO, LUZ, FOGO E PARTÍCULAS ------> */
 
-/* ---------- 9. Mural de sonhos ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-09] MURAL DE SONHOS
+   O que faz: O mural de bilhetes (sonhos) dividido em categorias: abrir e
+              fechar, desenhar os bilhetes, criar, editar, concluir e excluir,
+              e salvar (no aparelho ou no chalé online).
+   Para alterar: Categorias em CATEGORIES; aparência dos bilhetes em
+                 Mural.noteEl; formulário em Mural.openLetter e Mural.submit.
+   <------------------------------------------------------------------------> */
+// <--- [JS-09.1] Categorias (CATEGORIES) --->
 const CATEGORIES = [
   { id: 'curto', name: 'CURTO PRAZO', desc: 'coisas pra realizar em breve', tint: 'rgba(93,110,48,.42)', note: '#ece2ad', pin: '#5d7a3a',
     icon: '<path d="M12 21V11M12 13C12 8 8 6 4 6c0 5 3 8 8 7zM12 10c0-5 3-7 8-7 0 5-3 8-8 7z"/>' },
@@ -1002,6 +1294,7 @@ const CATEGORIES = [
     icon: '<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.400 9.400l6-.8z"/>' }
 ];
 
+// <--- [JS-09.2] Dados e salvamento (Mural.load, Mural.save) --->
 const Mural = {
   isOpen: false,
   dreams: [],
@@ -1023,6 +1316,8 @@ const Mural = {
     if (!Store.set(KEYS.dreams, this.dreams))
       alert('O navegador não deixou salvar os sonhos. Verifique se não está em modo anônimo ou sem espaço.');
   },
+
+  // <--- [JS-09.3] Abrir e fechar o mural --->
   open() {
     this.isOpen = true;
     Input.reset();
@@ -1042,6 +1337,8 @@ const Mural = {
     const [p1, p2] = Game.players;
     return a === 'p1' ? p1.cfg.name : a === 'p2' ? p2.cfg.name : `${p1.cfg.name} & ${p2.cfg.name}`;
   },
+
+  // <--- [JS-09.4] Desenhar o mural e os bilhetes (render, noteEl) --->
   render(popId) {
     const wrap = $('#board-columns');
     wrap.textContent = '';
@@ -1094,6 +1391,8 @@ const Mural = {
     });
     return el;
   },
+
+  // <--- [JS-09.5] Ações e formulário do bilhete (handle, openLetter, submit) --->
   handle(action, id, cat) {
     const d = this.dreams.find(x => x.id === id);
     if (action === 'add') return this.openLetter(null, cat);
@@ -1148,8 +1447,15 @@ const Mural = {
     this.render();
   }
 };
+/* <------ FIM [JS-09] MURAL DE SONHOS ------> */
 
-/* ---------- 10. Som ambiente (sintetizado com Web Audio) ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-10] SOM AMBIENTE
+   O que faz: Sons gerados por código (Web Audio): estalos da lareira e chuva,
+              com liga/desliga e volume lembrados no aparelho.
+   Para alterar: Volumes e timbres em Sound (apply, update, channel).
+   <------------------------------------------------------------------------> */
+// <--- [JS-10.1] Configuração e início do áudio (Sound.init, Sound.ensure) --->
 const Sound = {
   ctx: null, fire: null, rain: null, crackleTimer: 0,
   cfg: { fire: false, rain: false, volFire: 50, volRain: 35 },
@@ -1177,6 +1483,8 @@ const Sound = {
       return true;
     } catch { return false; }
   },
+
+  // <--- [JS-10.2] Canais de som, volumes e estalos (channel, apply, update) --->
   channel(type, freq) {
     const src = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
     src.buffer = this.noise; src.loop = true;
@@ -1209,25 +1517,33 @@ const Sound = {
     src.onended = () => { src.disconnect(); f.disconnect(); g.disconnect(); };
   }
 };
+/* <------ FIM [JS-10] SOM AMBIENTE ------> */
 
-/* ---------- 12. Modo online (Supabase) ----------
-   O jogo continua estático (GitHub Pages). Cada aparelho conecta no Supabase:
-   - funções do banco (chale_*) guardam personagens e sonhos; todas exigem o código do chalé;
-   - um canal em tempo real por chalé repassa posição, presença e avisos de mudança.
-   A chave abaixo é a chave pública (anon) do projeto: ela é feita para ficar no navegador.
-   O banco só aceita as funções chale_*, nunca leitura direta das tabelas. */
+/* <------------------------------------------------------------------------>
+   [JS-11] MODO ONLINE (SUPABASE): CANAL, POSIÇÃO E PRESENÇA
+   O que faz: Conecta os dois aparelhos pelo Supabase: funções do banco
+              (chale_*) guardam personagens e sonhos, e um canal em tempo real
+              por chalé repassa posição, presença e avisos de mudança. O jogo
+              continua estático (GitHub Pages).
+   Para alterar: Endereço e chave pública do Supabase em ONLINE_CFG (a chave
+                 anon é feita para ficar no navegador); frequência de envio da
+                 posição em Online.send; entrar e sair da sala em Online.start
+                 e Online.leave.
+   <------------------------------------------------------------------------> */
+// <--- [JS-11.1] Configuração do Supabase (ONLINE_CFG) --->
 const ONLINE_CFG = {
   url: 'https://qkrualcoxnugeycnbnsc.supabase.co',
   key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrcnVhbGNveG51Z2V5Y25ibnNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzU4MzcsImV4cCI6MjExMzAxMTgzN30.2c8FWoKJALZYzs04vty8YT0VhP8aJ4P6RWCi1rMcobY'
 };
 const CODE_RE = /^[a-f0-9]{18}$/;
 
+// <--- [JS-11.2] Estado e acesso ao Supabase (backend, rpc, session, link) --->
 const Online = {
   code: null,          // código do chalé atual
   slot: 0,             // qual personagem este aparelho controla (0 ou 1)
   chars: null,
   dreams: [],
-  client: null, ch: null,
+  client: null, ch: null, live: false, at: 0,
   partnerHere: false, sameSlot: false,
   remote: null,        // último estado recebido do outro jogador
   lastSent: 0, lastPacket: '',
@@ -1251,6 +1567,7 @@ const Online = {
   },
   link(code = this.code) { return location.origin + location.pathname + '#chale=' + code; },
 
+  // <--- [JS-11.3] Criar, carregar e salvar o chalé (chale_create, chale_get...) --->
   async create(chars) {
     const code = await this.rpc('chale_create', { p_chars: chars.map(c => ({ name: c.name, model: c.model })) });
     if (!CODE_RE.test(code)) throw new Error('resposta inesperada do servidor');
@@ -1280,6 +1597,7 @@ const Online = {
   async putDream(d) { await this.rpc('chale_put_dream', { p_code: this.code, p_dream: d }); this.notify('dreams'); },
   async delDream(id) { await this.rpc('chale_del_dream', { p_code: this.code, p_id: id }); this.notify('dreams'); },
 
+  // <--- [JS-11.4] Entrar no chalé e abrir o canal (start, connect) --->
   /* Entra no chalé: personagens do servidor, canal em tempo real e tela do jogo */
   start(code, slot) {
     this.code = code; this.slot = slot;
@@ -1291,6 +1609,7 @@ const Online = {
     this.partnerHere = false; this.remote = null; this.lastPacket = '';
     document.body.classList.add('online');
     this.connect();
+    Comms.start(code);
     updateOnlineHud();
     showScreen('game');
   },
@@ -1304,19 +1623,31 @@ const Online = {
       .on('broadcast', { event: 'dreams' }, () => this.refreshDreams())
       .on('broadcast', { event: 'chars' }, () => this.onChars())
       .on('broadcast', { event: 'heart' }, ({ payload }) => { if (payload && Number.isFinite(payload.x)) Game.hearts.push({ x: payload.x, y: payload.y, life: 0 }); })
+      .on('broadcast', { event: 'chat' }, ({ payload }) => Chat.onRemote(payload))
+      .on('broadcast', { event: 'rtc' }, ({ payload }) => Voice.onSignal(payload))
       .on('presence', { event: 'sync' }, () => this.onPresence())
       .subscribe((status) => {
-        if (status === 'SUBSCRIBED') { ch.track({ slot: this.slot, at: Date.now() }); this.lastPacket = ''; }
+        if (this.ch !== ch) return;
+        this.live = status === 'SUBSCRIBED';
+        if (status === 'SUBSCRIBED') { this.at = Date.now(); this.track(); this.lastPacket = ''; }
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') say(['A conexão com o chalé online caiu. Tentando de novo...']);
       });
     this.ch = ch;
   },
+
+  // <--- [JS-11.5] Presença e saída (track, disconnect, leave, onPresence) --->
+  /* anuncia presença: personagem + estado da voz (quem está na voz e se o microfone está ligado) */
+  track() {
+    if (this.ch && this.live) this.ch.track({ slot: this.slot, at: this.at, ...Voice.meta() });
+  },
   disconnect() {
     if (!this.ch) return;
-    try { this.backend().removeChannel(this.ch); } catch (e) { console.warn(e); }
-    this.ch = null;
+    const ch = this.ch;
+    this.ch = null; this.live = false;
+    try { this.backend().removeChannel(ch); } catch (e) { console.warn(e); }
   },
   leave() {
+    Comms.stop();
     this.disconnect();
     this.partnerHere = false;
     Game.mode = 'local';
@@ -1336,7 +1667,10 @@ const Online = {
     if (this.partnerHere && !was) { say([`${other.cfg.name} chegou no chalé ♥`]); this.lastPacket = ''; }
     if (!this.partnerHere && was) { say([`${other.cfg.name} saiu do chalé.`]); this.freeRemoteSeat(); this.remote = null; }
     updateOnlineHud();
+    Comms.onPresence(metas, was);
   },
+
+  // <--- [JS-11.6] Avisos de mudança e posição recebida (onChars, onPos) --->
   async onChars() {
     try {
       await this.fetch(this.code);
@@ -1347,8 +1681,10 @@ const Online = {
   },
   onPos(m) {
     if (!m || m.s !== 1 - this.slot || !Number.isFinite(m.x) || !Number.isFinite(m.y) || !DIR8.includes(m.d)) return;
-    this.remote = { x: clamp(m.x, 0, ROOM.w), y: clamp(m.y, 0, ROOM.h), d: m.d, m: !!m.m, seat: m.seat === 0 || m.seat === 1 ? m.seat : -1 };
+    this.remote = { x: clamp(m.x, WB.x, WB.x + WB.w), y: clamp(m.y, WB.y, WB.y + WB.h), d: m.d, m: !!m.m, seat: m.seat === 0 || m.seat === 1 ? m.seat : -1 };
   },
+
+  // <--- [JS-11.7] Enviar e mostrar a posição do outro jogador (send, updateRemote) --->
   /* manda a minha posição só quando muda (no máximo ~9x por segundo) e um "estou aqui" a cada 2 s */
   send(p, dt) {
     if (!this.ch) return;
@@ -1390,9 +1726,685 @@ const Online = {
     if (p && p.seat) { p.seat.taken = null; p.seat = null; }
   }
 };
+/* <------ FIM [JS-11] MODO ONLINE (SUPABASE): CANAL, POSIÇÃO E PRESENÇA ------> */
 
+/* <------------------------------------------------------------------------>
+   [JS-12] CONVERSA: TEXTO (BALÕES SOBRE OS PERSONAGENS)
+   O que faz: Chat de texto entre os dois jogadores da sala. A mensagem NÃO vai
+              para uma lista: aparece num balão logo acima do personagem de
+              quem falou, acompanha o personagem enquanto ele anda e some
+              sozinha depois de alguns segundos. Usa o canal em tempo real do
+              chalé (evento "chat"); só quem está na mesma sala recebe. O
+              áudio da voz NÃO passa pelo Supabase: vai direto de um aparelho
+              ao outro (WebRTC).
+   Para alterar: Tamanho máximo da mensagem (CHAT_MAX); tempo que o balão fica
+                 na tela (Bubbles.ttl); quantos balões ficam empilhados
+                 (BUBBLE_MAX); a aparência fica no CSS-11.4; limpeza e
+                 validação em cleanChatText e cleanChatMsg.
+   <------------------------------------------------------------------------> */
+// <--- [JS-12.1] Limites e limpeza das mensagens (CHAT_MAX, cleanChatText, cleanChatMsg) --->
+const CHAT_MAX = 160, BUBBLE_MAX = 3;
+const nameOf = (s) => (Game.players[s] && Game.players[s].cfg.name) || (Online.chars && Online.chars[s] && Online.chars[s].name) || 'Alguém';
+
+/* texto seguro: sem caracteres de controle nem marcas que invertem a direção do texto */
+function cleanChatText(v) {
+  if (typeof v !== 'string') return '';
+  return v.replace(/[\u0000-\u001f\u007f-\u009f​‎‏‪-‮⁦-⁩﻿]/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX);
+}
+/* mensagem recebida: id próprio, jogador (0 ou 1) e texto limpo; qualquer outra coisa é descartada */
+function cleanChatMsg(m) {
+  if (!m || typeof m !== 'object') return null;
+  if (typeof m.id !== 'string' || !/^[a-z0-9]{6,24}$/.test(m.id)) return null;
+  if (m.s !== 0 && m.s !== 1) return null;
+  const x = cleanChatText(m.x);
+  if (!x) return null;
+  return { id: m.id, s: m.s, x };
+}
+
+// <--- [JS-12.2] Enviar e receber mensagens (Chat.send, Chat.allow, Chat.onRemote) --->
+const Chat = {
+  isOpen: false, lastSend: 0, recent: [], seen: [],
+
+  start() { Bubbles.clear(); },
+  stop() { this.toggle(false); Bubbles.clear(); this.recent = []; this.seen = []; },
+
+  /* envia: devolve 'ok', 'empty' (vazia) ou 'wait' (rápido demais) */
+  send(raw) {
+    const x = cleanChatText(raw);
+    if (!x) return 'empty';
+    const now = Date.now();
+    if (now - this.lastSend < 450) return 'wait';
+    this.lastSend = now;
+    const m = { id: uid(), s: Online.slot, x };
+    Bubbles.say(m.s, m.x);                           // aparece na hora, sem esperar a rede
+    Online.notify('chat', { k: 'msg', ...m });
+    return 'ok';
+  },
+  /* contra enchente: no máximo 12 recebimentos a cada 5 s */
+  allow() {
+    const now = performance.now();
+    this.recent = this.recent.filter(t => now - t < 5000);
+    if (this.recent.length >= 12) return false;
+    this.recent.push(now);
+    return true;
+  },
+  onRemote(p) {
+    if (Game.mode !== 'online' || !p || typeof p !== 'object' || p.k !== 'msg' || !this.allow()) return;
+    const m = cleanChatMsg(p);
+    if (!m || m.s !== 1 - Online.slot || this.seen.includes(m.id)) return;
+    this.seen.push(m.id);
+    if (this.seen.length > 40) this.seen.shift();
+    Bubbles.say(m.s, m.x);
+  },
+
+  // <--- [JS-12.3] Abrir/minimizar e ligação dos botões (Chat.toggle, Chat.bind, Chat.passArrows) --->
+  toggle(force) {
+    const open = typeof force === 'boolean' ? force : !this.isOpen;
+    if (open === this.isOpen) return;
+    this.isOpen = open;
+    setPanel('#chat-panel', '#btn-chat', open);
+    if (open) {
+      Voice.panel(false);
+      Input.reset();
+      setTimeout(() => { if (this.isOpen) $('#chat-input').focus(); }, 60);
+    }
+  },
+  bind() {
+    const input = $('#chat-input'), count = $('#chat-count');
+    $('#btn-chat').onclick = () => this.toggle();
+    $('#btn-chat-min').onclick = () => this.toggle(false);
+    $('#chat-form').onsubmit = (e) => {
+      e.preventDefault();
+      const r = this.send(input.value);
+      if (r === 'ok') { input.value = ''; count.hidden = true; }
+      else { input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake'); }
+    };
+    input.addEventListener('input', () => {
+      const n = input.value.length;
+      count.hidden = n < CHAT_MAX - 40;
+      count.textContent = `${n}/${CHAT_MAX}`;
+      count.classList.toggle('max', n >= CHAT_MAX);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); this.toggle(false); }
+    });
+  },
+  /* com o campo vazio, as setas continuam andando com o personagem enquanto a conversa está aberta */
+  passArrows(e) {
+    return e.target.id === 'chat-input' && Game.mode === 'online' && e.target.value === '' && /^Arrow/.test(e.code);
+  }
+};
+
+// <--- [JS-12.4] Painel com animação (setPanel) --->
+/* painel que abre/fecha com animação (fica no DOM; `inert` tira do foco quando fechado) */
+function setPanel(sel, btn, open) {
+  const p = $(sel);
+  p.classList.toggle('open', open);
+  p.inert = !open;
+  p.setAttribute('aria-hidden', String(!open));
+  $(btn).setAttribute('aria-expanded', String(open));
+  if (!open && p.contains(document.activeElement)) document.activeElement.blur();
+}
+
+// <--- [JS-12.5] Balões: criar, empilhar e apagar (Bubbles.say, Bubbles.dismiss, Bubbles.drop) --->
+/* Cada jogador tem uma pilha de balões (.bubble-stack) dentro de #bubbles. A mais nova fica
+   embaixo, colada na cabeça do personagem; as antigas sobem. Sem sobreposição: é uma coluna. */
+const Bubbles = {
+  root: null, stacks: [null, null], lift: [0, 0], view: null,
+
+  ttl(text) { return clamp(4000 + text.length * 25, 4000, 6000); },   // 4 a 6 s, mais tempo para texto longo
+  host() { return this.root || (this.root = $('#bubbles')); },
+
+  say(s, text) {
+    let st = this.stacks[s];
+    if (!st) {
+      st = document.createElement('div');
+      st.className = 'bubble-stack s' + s;
+      st.style.visibility = 'hidden';                // só aparece depois de medido e posicionado
+      this.host().appendChild(st);
+      this.stacks[s] = st;
+    }
+    this.reflow(s, () => {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const who = document.createElement('span');
+      who.className = 'sr'; who.textContent = nameOf(s) + ': ';
+      b.append(who, document.createTextNode(text));  // sempre texto: nada vira HTML
+      st.appendChild(b);
+      b._t = setTimeout(() => this.dismiss(s, b), this.ttl(text));
+      const live = [...st.children].filter(c => !c.classList.contains('out'));
+      while (live.length > BUBBLE_MAX) this.dismiss(s, live.shift());
+    });
+  },
+  dismiss(s, b) {
+    if (b.classList.contains('out')) return;
+    clearTimeout(b._t);
+    b.classList.add('out');
+    b._t = setTimeout(() => this.drop(s, b), 380);   // o tempo da animação .out no CSS
+  },
+  drop(s, b) {
+    const st = this.stacks[s];
+    if (!st || b.parentNode !== st) return;
+    this.reflow(s, () => b.remove());
+    if (!st.firstChild) { st.remove(); this.stacks[s] = null; }
+  },
+  clear() {
+    this.stacks.forEach(st => { if (st) [...st.children].forEach(b => clearTimeout(b._t)); });
+    if (this.host()) this.host().textContent = '';
+    this.stacks = [null, null];
+  },
+  /* muda a pilha e faz os balões que ficaram deslizarem até o novo lugar (em vez de pularem) */
+  reflow(s, change) {
+    const st = this.stacks[s];
+    const before = new Map([...st.children].map(c => [c, c.getBoundingClientRect().top]));
+    change();
+    if (!st.firstChild) return;
+    this.layout(s);
+    for (const c of st.children) {
+      const was = before.get(c);
+      if (was === undefined || !c.animate) continue;
+      const d = was - c.getBoundingClientRect().top;
+      if (Math.abs(d) > 1) c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+    }
+  },
+
+  // <--- [JS-12.6] Balões: seguir o personagem na tela (Bubbles.place, Bubbles.layout) --->
+  /* chamada no fim de cada quadro (render) com o mesmo enquadramento do canvas: câmera e zoom */
+  place(ox, oy, z) {
+    this.view = { ox, oy, z };
+    for (let s = 0; s < 2; s++) {
+      const st = this.stacks[s], p = Game.players[s];
+      if (!st) continue;
+      const goal = p && p.target && !Mural.isOpen ? 32 : 0;   // sobe para não cobrir o aviso "Pressione E…"
+      this.lift[s] += (goal - this.lift[s]) * .25;
+      if (Math.abs(goal - this.lift[s]) < .5) this.lift[s] = goal;
+      this.layout(s);
+    }
+  },
+  layout(s) {
+    const st = this.stacks[s], v = this.view, p = Game.players[s];
+    if (!st || !v) return;
+    if (!p || p.hidden) { st.style.visibility = 'hidden'; return; }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    // mesma conta do nome do personagem (drawLabels), convertida de pixels do canvas para pixels CSS
+    const sx = (v.ox + p.x * v.z) / dpr;
+    const sy = (v.oy + (p.seat ? 202 : p.y - 74) * v.z) / dpr - 12 - this.lift[s];
+    const w = st.offsetWidth, h = st.offsetHeight, edge = 6;
+    const cx = clamp(sx, w / 2 + edge, Math.max(w / 2 + edge, innerWidth - w / 2 - edge));
+    // se quem falou está em outro cômodo (fora da tela), o balão fica colado na borda mais próxima
+    const left = Math.round(cx - w / 2), top = clamp(Math.round(sy - h), 4, Math.max(4, innerHeight - h - 8));
+    st.style.transform = `translate(${left}px, ${top}px)`;
+    const m = Math.max(0, w / 2 - 14);
+    const tail = Math.round(clamp(sx - cx, -m, m));  // a ponta do balão continua apontando para o personagem
+    if (st._tail !== tail) { st._tail = tail; st.style.setProperty('--tail', tail + 'px'); }
+    st.style.visibility = 'visible';
+  }
+};
+/* <------ FIM [JS-12] CONVERSA: TEXTO (BALÕES SOBRE OS PERSONAGENS) ------> */
+
+/* <------------------------------------------------------------------------>
+   [JS-13] CONVERSA: VOZ (WEBRTC)
+   O que faz: Chat de voz entre os dois: pede o microfone, conecta direto de
+              aparelho a aparelho, mostra quem está falando, controla o volume
+              e reconecta sozinho. O Supabase só ajuda a combinar a conexão
+              (evento "rtc" e presença).
+   Para alterar: Servidores STUN em ICE_SERVERS; avisos de erro do microfone
+                 em micProblem; tempos de reconexão em Voice.recover e
+                 Voice.watch; textos de status em Voice.statusText.
+   <------------------------------------------------------------------------> */
+// <--- [JS-13.1] Servidores e constantes (ICE_SERVERS, SILENCE, IS_IOS) --->
+const ICE_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
+const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+// <--- [JS-13.2] Estado da voz (Voice) --->
+const Voice = {
+  joined: false, busy: false, open: false,
+  hasMic: false, micOn: true, stream: null, track: null,
+  pc: null, pcAt: 0, lostAt: 0, apartAt: 0, retryAt: 0, tries: 0,
+  offerId: 0, lastOffer: 0, state: 'off',          // off | waiting | connecting | connected | reconnecting | failed
+  remote: { voice: false, mic: false },
+  out: null, ctx: null, ana: {}, speak: { me: false, you: false }, blocked: false,
+  timer: 0, ticks: 0,
+  volume: clamp(+Store.get('nossoChale.vozVolume', 100) || 0, 0, 100),
+
+  isCaller() { return Online.slot === 0; },       // só o slot 0 faz a oferta: sem disputa nem conexão duplicada
+  meta() { return { voice: this.joined, mic: this.joined && this.hasMic && this.micOn }; },
+  both() { return this.joined && Online.partnerHere && this.remote.voice; },
+
+  start() { this.ui(); },
+
+  // <--- [JS-13.3] Entrar e sair da voz (join, leave) --->
+  async join() {
+    if (this.joined || this.busy) return;
+    if (!window.RTCPeerConnection) { say(['Este navegador não consegue fazer chamada de voz.']); return; }
+    const code = Online.code;
+    this.busy = true; this.ui();
+    this.prepareOutput();                          // destrava o som já no toque (regras de autoplay)
+    let problem = '';
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw Object.assign(new Error('sem suporte'), { name: 'NotSupportedError' });
+      }
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false
+      });
+      this.track = this.stream.getAudioTracks()[0] || null;
+    } catch (e) { problem = micProblem(e); this.stream = this.track = null; }
+    this.busy = false;
+    if (Game.mode !== 'online' || Online.code !== code) { this.releaseMic(); this.closeOutput(); this.ui(); return; }  // saiu durante o pedido
+    this.hasMic = !!this.track; this.micOn = this.hasMic;
+    this.joined = true; this.state = 'waiting'; this.tries = 0; this.retryAt = 0; this.apartAt = 0;
+    if (problem) say([problem]);
+    if (this.stream) this.tap(this.stream, 'me');
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this.tick(), 100);
+    Online.track();
+    this.ui();
+    this.watch();
+  },
+  /* sai da voz (final = saindo do chalé: esquece também o estado do outro) */
+  leave(final) {
+    const was = this.joined;
+    this.joined = false; this.busy = false;
+    clearInterval(this.timer); this.timer = 0;
+    this.closePc();
+    this.releaseMic();
+    this.closeOutput();
+    this.hasMic = false; this.micOn = true; this.state = 'off'; this.tries = 0;
+    this.speak = { me: false, you: false };
+    if (final) this.remote = { voice: false, mic: false };
+    if (was) { this.signal('bye'); Online.track(); }
+    this.panel(false);
+    this.ui();
+  },
+  releaseMic() {
+    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    this.stream = this.track = null;
+  },
+
+  // <--- [JS-13.4] Microfone (toggleMic, retryMic) --->
+  async toggleMic() {
+    if (!this.joined) return;
+    if (!this.hasMic) return this.retryMic();      // sem microfone: tenta pedir de novo
+    this.micOn = !this.micOn;
+    this.track.enabled = this.micOn;
+    Online.track(); this.ui();
+  },
+  async retryMic() {
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      this.track = this.stream.getAudioTracks()[0];
+      this.hasMic = true; this.micOn = true;
+      this.tap(this.stream, 'me');
+      if (this.pc) { const s = this.pc.getSenders()[0]; if (s) await s.replaceTrack(this.track); }
+      Online.track(); this.ui();
+    } catch (e) { say([micProblem(e)]); }
+  },
+
+  // <--- [JS-13.5] Saída de áudio, volume e indicador de quem fala --->
+  prepareOutput() {
+    if (!this.out) {
+      const a = new Audio();
+      a.autoplay = true; a.playsInline = true; a.style.display = 'none';
+      document.body.appendChild(a);
+      this.out = a;
+    }
+    this.out.volume = this.volume / 100;
+    try { this.out.src = SILENCE; this.out.play().catch(() => {}); } catch { /* ok */ }
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      try { if (AC) this.ctx = new AC(); } catch { this.ctx = null; }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  closeOutput() {
+    Object.keys(this.ana).forEach(k => this.untap(k));
+    if (this.out) { this.out.pause(); this.out.srcObject = null; this.out.removeAttribute('src'); this.out.remove(); this.out = null; }
+    if (this.ctx) { this.ctx.close().catch(() => {}); this.ctx = null; }
+    this.blocked = false;
+  },
+  setVolume(v) {
+    this.volume = clamp(+v || 0, 0, 100);
+    if (this.out) this.out.volume = this.volume / 100;
+    Store.set('nossoChale.vozVolume', this.volume);
+  },
+  tap(stream, key) {
+    this.untap(key);
+    if (!this.ctx) return;
+    try {
+      const src = this.ctx.createMediaStreamSource(stream);
+      const an = this.ctx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);                             // só mede: não vai para a caixa de som
+      this.ana[key] = { src, an, buf: new Uint8Array(an.fftSize), until: 0 };
+    } catch (e) { console.warn(e); }
+  },
+  untap(key) {
+    const a = this.ana[key];
+    if (!a) return;
+    try { a.src.disconnect(); a.an.disconnect(); } catch { /* ok */ }
+    delete this.ana[key];
+    this.speak[key] = false;
+  },
+  levels() {
+    const now = performance.now();
+    let changed = false;
+    for (const key of ['me', 'you']) {
+      const a = this.ana[key];
+      let on = false;
+      if (a) {
+        a.an.getByteTimeDomainData(a.buf);
+        let sum = 0;
+        for (let i = 0; i < a.buf.length; i++) { const d = (a.buf[i] - 128) / 128; sum += d * d; }
+        if (Math.sqrt(sum / a.buf.length) > 0.02) a.until = now + 380;     // segura um pouco para não piscar
+        on = now < a.until && (key === 'you' || this.micOn);
+      }
+      if (on !== this.speak[key]) { this.speak[key] = on; changed = true; }
+    }
+    if (changed) this.ui();
+  },
+
+  // <--- [JS-13.6] Presença e sinalização (onPresence, onSignal) --->
+  onPresence(metas) {
+    // se o outro aparelho caiu e voltou, a presença antiga pode demorar a expirar: vale a mais recente
+    const o = metas.filter(m => m.slot === 1 - Online.slot).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+    const was = this.remote.voice;
+    this.remote = { voice: !!(o && o.voice === true), mic: !!(o && o.mic === true) };
+    if (this.remote.voice && !was && !this.joined && Online.partnerHere) {
+      $('#btn-voice').classList.add('invited');
+      say([`${nameOf(1 - Online.slot)} entrou na voz. Toque em "voz" para conversar.`]);
+    }
+    if (!this.remote.voice || this.joined) $('#btn-voice').classList.remove('invited');
+    this.ui();
+    this.watch();                                  // se os dois já estão na voz, conecta sem esperar o relógio
+  },
+  signal(t, extra = {}) { Online.notify('rtc', { s: Online.slot, t, ...extra }); },
+  onSignal(p) {
+    if (!this.joined || !p || typeof p !== 'object' || p.s !== 1 - Online.slot) return;
+    const okSdp = typeof p.sdp === 'string' && p.sdp.length < 24000 && p.sdp.startsWith('v=0');
+    if (p.t === 'offer' && !this.isCaller() && okSdp && Number.isFinite(p.o)) this.answer(p.o, p.sdp);
+    else if (p.t === 'answer' && this.isCaller() && okSdp && Number.isFinite(p.o)) this.accept(p.o, p.sdp);
+    else if (p.t === 'need' && this.isCaller()) { if (!this.pc || performance.now() - this.pcAt > 4000) this.call(); }
+    else if (p.t === 'bye') { this.remote = { voice: false, mic: false }; this.closePc(); this.ui(); }
+  },
+
+  // <--- [JS-13.7] Conexão WebRTC: um único RTCPeerConnection por sala --->
+  newPc() {
+    this.closePc();
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    pc.ontrack = (e) => { if (this.pc === pc) this.attach(e); };
+    pc.oniceconnectionstatechange = () => this.onIce(pc);
+    this.pc = pc; this.pcAt = performance.now(); this.lostAt = 0;
+    this.setState('connecting');
+    return pc;
+  },
+  closePc() {
+    const pc = this.pc;
+    this.pc = null;
+    if (pc) { pc.ontrack = pc.oniceconnectionstatechange = null; try { pc.close(); } catch { /* ok */ } }
+    this.untap('you');
+    if (this.out) this.out.srcObject = null;
+    if (this.joined && this.state !== 'failed') this.setState('waiting');
+  },
+  /* espera os candidatos ICE (sem enviar um por um: o canal limita mensagens por segundo) */
+  gathered(pc) {
+    return new Promise((resolve) => {
+      if (pc.iceGatheringState === 'complete') return resolve();
+      const done = () => { clearTimeout(t); pc.removeEventListener('icegatheringstatechange', on); resolve(); };
+      const on = () => { if (pc.iceGatheringState === 'complete') done(); };
+      const t = setTimeout(done, 3000);
+      pc.addEventListener('icegatheringstatechange', on);
+    });
+  },
+  async call() {
+    const pc = this.newPc();
+    this.offerId = Math.max(Date.now(), this.offerId + 1);
+    const id = this.offerId;
+    try {
+      pc.addTransceiver(this.track || 'audio', { direction: 'sendrecv', streams: this.stream ? [this.stream] : [] });
+      await pc.setLocalDescription(await pc.createOffer());
+      await this.gathered(pc);
+      if (this.pc !== pc) return;
+      this.signal('offer', { o: id, sdp: pc.localDescription.sdp });
+    } catch (e) { console.warn(e); if (this.pc === pc) this.recover(); }
+  },
+  async answer(id, sdp) {
+    if (id === this.lastOffer && this.pc) return;  // a mesma oferta chegando de novo: ignora
+    this.lastOffer = id;
+    const pc = this.newPc();
+    try {
+      await pc.setRemoteDescription({ type: 'offer', sdp });
+      const t = pc.getTransceivers().find(x => x.receiver && x.receiver.track && x.receiver.track.kind === 'audio');
+      if (!t) throw new Error('oferta sem áudio');
+      t.direction = 'sendrecv';
+      if (this.track) await t.sender.replaceTrack(this.track);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await this.gathered(pc);
+      if (this.pc !== pc) return;
+      this.signal('answer', { o: id, sdp: pc.localDescription.sdp });
+    } catch (e) { console.warn(e); if (this.pc === pc) this.recover(); }
+  },
+  async accept(id, sdp) {
+    const pc = this.pc;
+    if (!pc || id !== this.offerId || pc.signalingState !== 'have-local-offer') return;
+    try { await pc.setRemoteDescription({ type: 'answer', sdp }); }
+    catch (e) { console.warn(e); if (this.pc === pc) this.recover(); }
+  },
+  attach(e) {
+    const stream = e.streams[0] || new MediaStream([e.track]);
+    if (this.out) {
+      this.out.removeAttribute('src');
+      this.out.srcObject = stream;
+      this.out.volume = this.volume / 100;
+      this.out.play().then(() => { this.blocked = false; this.ui(); }).catch(() => { this.blocked = true; this.ui(); });
+    }
+    this.tap(stream, 'you');
+  },
+  onIce(pc) {
+    if (pc !== this.pc) return;
+    const s = pc.iceConnectionState;
+    if (s === 'connected' || s === 'completed') {
+      this.lostAt = 0; this.tries = 0; this.setState('connected');
+      try {                                        // voz não precisa de muita banda
+        const sender = pc.getSenders()[0];
+        const prm = sender.getParameters();
+        if (!prm.encodings || !prm.encodings.length) prm.encodings = [{}];
+        prm.encodings[0].maxBitrate = 32000;
+        sender.setParameters(prm).catch(() => {});
+      } catch { /* ok */ }
+    } else if (s === 'disconnected') { this.lostAt = this.lostAt || performance.now(); this.setState('reconnecting'); }
+    else if (s === 'failed') this.recover();
+  },
+  /* reconexão automática: refaz a conexão com espera crescente (1 s, 2 s, 4 s... até 10 s) */
+  recover() {
+    if (!this.joined) return;
+    this.tries++;
+    this.closePc();
+    if (this.tries > 6) { this.setState('failed'); say(['A voz não conectou. Toque em "voz" para tentar de novo.']); return; }
+    this.retryAt = performance.now() + Math.min(1000 * 2 ** (this.tries - 1), 10000);
+    this.setState('reconnecting');
+  },
+  retry() { this.tries = 0; this.retryAt = 0; this.state = 'waiting'; this.ui(); },
+  setState(s) { if (this.state !== s) { this.state = s; this.ui(); } },
+
+  /* relógio de cada 100 ms: níveis de áudio e (a cada 1 s) vigia da conexão */
+  tick() {
+    this.levels();
+    if (++this.ticks % 10 === 0) this.watch();
+  },
+  watch() {
+    if (!this.joined) return;
+    const now = performance.now();
+    if (!this.both()) {                            // o outro não está na voz (ou saiu): espera um pouco antes de derrubar
+      this.apartAt = this.apartAt || now;
+      if (this.pc && now - this.apartAt > 3500) this.closePc();
+      return;
+    }
+    this.apartAt = 0;
+    if (this.state === 'failed') return;
+    if (this.pc) {
+      if (this.state === 'reconnecting' && this.lostAt && now - this.lostAt > 4000) this.recover();
+      else if (this.state === 'connecting' && now - this.pcAt > 15000) this.recover();
+      return;
+    }
+    if (now < this.retryAt) return;
+    if (this.isCaller()) this.call();
+    else { this.signal('need'); this.retryAt = now + 4000; }   // quem só responde pede a oferta
+  },
+
+  // <--- [JS-13.8] Interface da voz (statusText, ui, panel, bind) --->
+  statusText() {
+    const other = nameOf(1 - Online.slot);
+    if (this.busy) return 'Pedindo acesso ao microfone…';
+    if (!this.joined) return this.remote.voice && Online.partnerHere ? `${other} já está na voz.` : 'Converse por voz direto com quem está no chalé. O navegador vai pedir o microfone.';
+    if (!Online.partnerHere) return `Esperando ${other} chegar ao chalé…`;
+    if (!this.remote.voice) return `Esperando ${other} entrar na voz…`;
+    if (this.blocked) return 'Toque aqui para liberar o som.';
+    const suffix = this.hasMic ? '' : ' Você só está ouvindo.';
+    switch (this.state) {
+      case 'connected': return 'Voz conectada.' + suffix;
+      case 'reconnecting': return 'Reconectando a voz…';
+      case 'failed': return 'Não consegui conectar a voz.';
+      default: return 'Conectando a voz…' + suffix;
+    }
+  },
+  ui() {
+    const btn = $('#btn-voice'), mic = $('#btn-mic');
+    const shown = this.joined ? (this.both() ? this.state : 'waiting') : 'off';
+    btn.dataset.state = this.busy ? 'connecting' : shown;
+    $('#voice-label').textContent = 'voz';
+    mic.hidden = !this.joined;
+    const live = this.joined && this.hasMic && this.micOn;
+    mic.classList.toggle('muted', this.joined && this.hasMic && !this.micOn);
+    mic.classList.toggle('nomic', this.joined && !this.hasMic);
+    mic.classList.toggle('talking', this.speak.me && live);
+    mic.setAttribute('aria-pressed', String(live));
+    const label = !this.hasMic ? 'Sem microfone. Toque para tentar de novo' : this.micOn ? 'Silenciar microfone' : 'Ativar microfone';
+    mic.setAttribute('aria-label', label); mic.title = label;
+
+    const note = $('#comms-speaking');
+    const youTalk = this.joined && this.speak.you;
+    note.hidden = !youTalk;
+    if (youTalk) note.querySelector('span').textContent = `${nameOf(1 - Online.slot)} falando`;
+
+    $('#voice-status').textContent = this.statusText();
+    $('#voice-status').style.cursor = this.blocked ? 'pointer' : '';
+    document.querySelectorAll('.voice-who li').forEach(li => {
+      const s = +li.dataset.s, mine = s === Online.slot;
+      const inVoice = mine ? this.joined : this.remote.voice && Online.partnerHere;
+      const micOn = mine ? live : this.remote.mic;
+      const talking = inVoice && (mine ? this.speak.me && live : this.speak.you);
+      li.classList.toggle('live', inVoice && micOn);
+      li.classList.toggle('muted', inVoice && !micOn);
+      li.classList.toggle('talking', !!talking);
+      li.querySelector('.vname').textContent = nameOf(s) + (mine ? ' (você)' : '');
+      li.querySelector('.vstate').textContent = !inVoice ? 'fora da voz' : talking ? 'falando' : micOn ? 'microfone ligado' : (mine && !this.hasMic) ? 'sem microfone' : 'silenciado';
+    });
+    const main = $('#btn-voice-toggle');
+    main.disabled = this.busy;
+    main.classList.toggle('leave', this.joined && this.state !== 'failed');
+    main.textContent = this.busy ? 'Aguarde…' : !this.joined ? 'Entrar na voz' : this.state === 'failed' ? 'Tentar de novo' : 'Sair da voz';
+    $('#voice-vol-row').hidden = IS_IOS;
+    $('#voice-vol-note').hidden = !IS_IOS;
+  },
+  panel(open) {
+    if (open === this.open) return;
+    this.open = open;
+    setPanel('#voice-panel', '#btn-voice', open);
+    if (open) Chat.toggle(false);
+  },
+
+  bind() {
+    $('#btn-voice').onclick = () => {
+      $('#btn-voice').classList.remove('invited');
+      if (!this.joined && !this.busy) { this.join(); this.panel(true); }
+      else this.panel(!this.open);
+    };
+    $('#btn-voice-min').onclick = () => this.panel(false);
+    $('#btn-mic').onclick = (e) => { this.toggleMic(); e.currentTarget.blur(); };
+    $('#btn-voice-toggle').onclick = () => {
+      if (!this.joined) this.join();
+      else if (this.state === 'failed') this.retry();
+      else this.leave();
+    };
+    $('#voice-status').onclick = () => { if (this.blocked && this.out) this.out.play().then(() => { this.blocked = false; this.ui(); }).catch(() => {}); };
+    const vol = $('#voice-vol');
+    vol.value = this.volume;
+    vol.oninput = () => this.setVolume(vol.value);
+    vol.onchange = () => vol.blur();
+  }
+};
+
+// <--- [JS-13.9] Avisos de erro do microfone (micProblem) --->
+function micProblem(e) {
+  switch (e && e.name) {
+    case 'NotAllowedError': case 'SecurityError': return 'Sem permissão para o microfone. Você só vai ouvir. Libere o microfone nas permissões do site e toque no microfone.';
+    case 'NotFoundError': case 'OverconstrainedError': return 'Não achei um microfone neste aparelho. Você só vai ouvir.';
+    case 'NotReadableError': case 'AbortError': return 'O microfone está ocupado por outro programa. Você só vai ouvir.';
+    case 'NotSupportedError': return 'O microfone só funciona em página segura (https). Você só vai ouvir.';
+    default: return 'Não consegui usar o microfone. Você só vai ouvir.';
+  }
+}
+/* <------ FIM [JS-13] CONVERSA: VOZ (WEBRTC) ------> */
+
+/* <------------------------------------------------------------------------>
+   [JS-14] CONVERSA: LIGAÇÃO COM O CHALÉ ONLINE (COMMS)
+   O que faz: Liga e desliga o chat e a voz junto com o chalé online: ao
+              entrar, ao sair e quando a presença muda.
+   Para alterar: Raramente: só se a conversa ou a voz precisar reagir a outros
+                 eventos da sala (Comms.start, Comms.stop, Comms.onPresence).
+   <------------------------------------------------------------------------> */
+/* fachada: liga e desliga conversa + voz junto com o chalé online */
+const Comms = {
+  bind() { Chat.bind(); Voice.bind(); },
+  start(code) {
+    $('#comms').hidden = false;
+    Chat.start();
+    Voice.start();
+  },
+  stop() {
+    Voice.leave(true);
+    Chat.stop();
+    $('#comms').hidden = true;
+  },
+  names() { Voice.ui(); },
+  onPresence(metas, was) {
+    Voice.onPresence(metas);
+  }
+};
+/* <------ FIM [JS-14] CONVERSA: LIGAÇÃO COM O CHALÉ ONLINE (COMMS) ------> */
+
+/* <------------------------------------------------------------------------>
+   [JS-15] MODO ONLINE (CONTINUAÇÃO): HUD E TELA DO CONVITE
+   O que faz: Mostra no topo do jogo quem está no chalé, a tela do link de
+              convite com "Quem é você neste aparelho?", as mensagens de erro
+              de conexão e a abertura do convite pelo link (#chale=código).
+   Para alterar: Textos de status em updateOnlineHud; tela do convite em
+                 OnlineScreen; mensagens de erro em withBusy.
+   <------------------------------------------------------------------------> */
+// <--- [JS-15.1] Apoio e HUD online (cleanDreams, setNames, updateOnlineHud) --->
 function cleanDreams(list) {
   return Array.isArray(list) ? list.filter(d => d && typeof d.id === 'string' && typeof d.title === 'string') : [];
+}
+
+/* Mostra no topo em que cômodo você está (e, no online, onde o outro está, se for outro) */
+function updateRoomHud() {
+  const el = $('#hud-room');
+  const where = (p) => { const r = World.roomAt(p.x, p.y); return r ? r.name : ''; };
+  let txt = '';
+  if (Game.players.length) {
+    if (Game.mode === 'online') {
+      const me = Game.players[Game.me], other = Game.players[1 - Game.me];
+      txt = where(me);
+      if (!other.hidden && where(other) !== txt) txt += ` · ${other.cfg.name}: ${where(other)}`;
+    } else {
+      const [a, b] = Game.players, ra = where(a), rb = where(b);
+      txt = ra === rb ? ra : `${a.cfg.name}: ${ra} · ${b.cfg.name}: ${rb}`;
+    }
+  }
+  if (el.textContent !== txt) el.textContent = txt;
 }
 
 function setNames(chars) {
@@ -1412,8 +2424,10 @@ function updateOnlineHud() {
     ? `Os dois entraram como ${Game.players[Online.slot].cfg.name}`
     : Online.partnerHere ? `${other} está no chalé` : `esperando ${other}…`;
   document.querySelectorAll('.pad').forEach(pad => pad.classList.toggle('pad-off', +pad.dataset.player !== Online.slot));
+  Comms.names();
 }
 
+// <--- [JS-15.2] Tela do convite (OnlineScreen) --->
 /* Tela "chalé online": mostra o link do convite (para quem criou) e pergunta quem é quem */
 const OnlineScreen = {
   slot: 0, busy: false,
@@ -1446,6 +2460,7 @@ const OnlineScreen = {
   }
 };
 
+// <--- [JS-15.3] Botão ocupado e mensagens de erro (withBusy) --->
 async function withBusy(btn, label, fn) {
   if (btn.disabled) return;
   const old = btn.textContent;
@@ -1461,6 +2476,7 @@ async function withBusy(btn, label, fn) {
   finally { btn.disabled = false; btn.textContent = old; }
 }
 
+// <--- [JS-15.4] Abrir o convite pelo link (openInviteFromLink) --->
 /* abre o convite que veio no link (#chale=código) */
 async function openInviteFromLink() {
   const m = location.hash.match(/chale=([a-f0-9]{18})/);
@@ -1472,8 +2488,17 @@ async function openInviteFromLink() {
   });
   return true;
 }
+/* <------ FIM [JS-15] MODO ONLINE (CONTINUAÇÃO): HUD E TELA DO CONVITE ------> */
 
-/* ---------- 11. Entrada, telas e loop principal ---------- */
+/* <------------------------------------------------------------------------>
+   [JS-16] ENTRADA, TELAS E LOOP PRINCIPAL
+   O que faz: Teclado e toque, troca de telas, botões do topo do jogo, o loop
+              que desenha cada quadro e a função init que liga tudo no começo.
+   Para alterar: Teclas em Input.map; troca de tela em showScreen; botões e
+                 atalhos em bindEvents; ordem da inicialização em init (no fim
+                 do arquivo).
+   <------------------------------------------------------------------------> */
+// <--- [JS-16.1] Teclas e estado da entrada (Input) --->
 const Input = {
   dirs: [{}, {}],
   map: {
@@ -1486,6 +2511,7 @@ const Input = {
   }
 };
 
+// <--- [JS-16.2] Telas e funções de apoio (showScreen, savedChars, showHint, resize) --->
 let currentScreen = 'title';
 function showScreen(name) {
   if (name === 'title' && Game.mode === 'online') Online.leave();
@@ -1523,6 +2549,7 @@ function resize() {
   Title.resize();
 }
 
+// <--- [JS-16.3] Ligação dos eventos (bindEvents): teclado --->
 function bindEvents() {
   addEventListener('keydown', (e) => {
     if (currentScreen !== 'game') return;
@@ -1535,7 +2562,7 @@ function bindEvents() {
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest?.('input, select, textarea')) return;
+    if (e.target.closest?.('input, select, textarea') && !Chat.passArrows(e)) return;
     const m = Input.map[e.code];
     if (m) { Input.dirs[Game.mode === 'online' ? Game.me : m[0]][m[1]] = true; e.preventDefault(); return; }
     if (e.repeat) return;
@@ -1550,6 +2577,7 @@ function bindEvents() {
   addEventListener('resize', resize);
   document.addEventListener('visibilitychange', () => Input.reset());
 
+  // <--- [JS-16.4] bindEvents: controles de toque --->
   // controles de toque (multitoque via Pointer Events)
   if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) document.body.classList.add('touch');
   document.querySelectorAll('.pad').forEach(pad => {
@@ -1570,6 +2598,7 @@ function bindEvents() {
     });
   });
 
+  // <--- [JS-16.5] bindEvents: botões das telas --->
   // telas
   $('#btn-continue').onclick = () => { Online.leave(); Game.setCharacters(savedChars()); SEATS.forEach(s => s.taken = null); showScreen('game'); };
   $('#btn-start').onclick = () => { Online.leave(); Creator.open(); };
@@ -1615,6 +2644,7 @@ function bindEvents() {
   $('#btn-couple-back').onclick = () => Creator.open();
   $('#btn-enter').onclick = () => { SEATS.forEach(s => s.taken = null); showScreen('game'); };
 
+  // <--- [JS-16.6] bindEvents: botões do topo do jogo (HUD) --->
   // HUD
   const panel = $('#sound-panel');
   $('#btn-sound').onclick = (e) => { panel.hidden = !panel.hidden; e.currentTarget.blur(); };
@@ -1637,6 +2667,10 @@ function bindEvents() {
   $('#btn-edit-chars').onclick = () => { panel.hidden = true; Creator.open(); };
   $('#btn-home').onclick = () => { panel.hidden = true; Online.leave(); showScreen('title'); };
 
+  // <--- [JS-16.7] bindEvents: conversa e voz --->
+  Comms.bind();                                    // conversa e voz (só aparecem no chalé online)
+
+  // <--- [JS-16.8] bindEvents: mural --->
   // mural
   $('#btn-mural-close').onclick = () => Mural.close();
   $('#board-columns').onclick = (e) => {
@@ -1649,6 +2683,7 @@ function bindEvents() {
   $('#btn-confirm-yes').onclick = () => Mural.confirmDelete();
 }
 
+// <--- [JS-16.9] Loop de animação (loop) --->
 /* Loop único de animação para todas as telas. */
 let last = performance.now(), clockAcc = 1;
 function loop(t) {
@@ -1662,6 +2697,7 @@ function loop(t) {
     updateFire(dt);
     render(t);
     Sound.update(dt);
+    updateRoomHud();
     clockAcc += dt;
     if (clockAcc >= 1) {
       clockAcc = 0;
@@ -1671,9 +2707,13 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 
+// <--- [JS-16.10] Inicialização (init) --->
 function init() {
-  roomBg = paintRoom();
-  Game.furniture = buildFurniture();
+  buildWorld();
+  // sprites definitivos dos cômodos (assets/manifest.js): se houver, refaz o mapa com eles
+  World.paint.load().then(n => { if (n) buildWorld(); });
+  // gancho só para os testes automáticos (a página de teste define window.CHALE_TEST antes de carregar)
+  if (window.CHALE_TEST) window.CHALE_TEST.api = { Game, World, Online, SOLIDS, INTERACTABLES, LIGHTS, collides, buildWorld, Input, WB, ROOM };
   updateFire(1);
   Mural.load();
   Sound.init();
@@ -1694,4 +2734,5 @@ function init() {
   });
 }
 init();
+/* <------ FIM [JS-16] ENTRADA, TELAS E LOOP PRINCIPAL ------> */
 })();

@@ -1,13 +1,42 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+<!-- <================================================================>
+     ARQUIVO: index.html
+     Todas as telas do jogo ficam neste arquivo; só uma tem a classe "active" por vez.
+     Obs.: nos marcadores HTML usei "=" no lugar de traços, porque traço-traço-maior-que encerra um comentário HTML.
+
+     MAPA DESTE ARQUIVO (procure com Ctrl+F, ex.: [HTML-03])
+     [HTML-01] CABEÇALHO (HEAD)
+     [HTML-02] TELA: INICIAL
+     [HTML-03] TELA: CRIAÇÃO DOS PERSONAGENS
+     [HTML-04] TELA: APRESENTAÇÃO DO CASAL
+     [HTML-05] TELA: CHALÉ ONLINE (CONVITE E "QUEM É VOCÊ")
+     [HTML-06] TELA: JOGO
+           [HTML-06.1] Cenário (canvas do jogo e balões de conversa)
+           [HTML-06.2] Barra superior: relógio, cômodo atual e status online
+           [HTML-06.3] Conversa e voz (só no chalé online)
+           [HTML-06.4] Botões do topo e painel de som
+           [HTML-06.5] Dica de controles (teclado)
+           [HTML-06.6] Aviso na tela (toast)
+           [HTML-06.7] Controles de toque (celular)
+           [HTML-06.8] Mural de sonhos (dentro da tela do jogo)
+     [HTML-07] SCRIPTS
+     <================================================================> -->
+
+<!-- <============================================================>
+     [HTML-01] CABEÇALHO (HEAD)
+     <============================================================> -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Nosso Chalé</title>
   <link rel="stylesheet" href="style.css">
 </head>
+<!-- <====== FIM [HTML-01] CABEÇALHO (HEAD) ======> -->
 <body>
-  <!-- TELA INICIAL -->
+  <!-- <============================================================>
+       [HTML-02] TELA: INICIAL
+       <============================================================> -->
   <section id="screen-title" class="screen active">
     <canvas id="title-canvas"></canvas>
     <div class="title-content">
@@ -22,8 +51,11 @@
       <p class="form-error title-error" role="alert"></p>
     </div>
   </section>
+  <!-- <====== FIM [HTML-02] TELA: INICIAL ======> -->
 
-  <!-- CRIAÇÃO DOS PERSONAGENS -->
+  <!-- <============================================================>
+       [HTML-03] TELA: CRIAÇÃO DOS PERSONAGENS
+       <============================================================> -->
   <section id="screen-creator" class="screen">
     <div class="paper-panel creator">
       <header class="creator-head">
@@ -52,8 +84,11 @@
       </footer>
     </div>
   </section>
+  <!-- <====== FIM [HTML-03] TELA: CRIAÇÃO DOS PERSONAGENS ======> -->
 
-  <!-- APRESENTAÇÃO DO CASAL -->
+  <!-- <============================================================>
+       [HTML-04] TELA: APRESENTAÇÃO DO CASAL
+       <============================================================> -->
   <section id="screen-couple" class="screen">
     <div class="paper-panel couple">
       <p class="eyebrow">era uma vez</p>
@@ -70,8 +105,11 @@
       <p class="form-error" role="alert"></p>
     </div>
   </section>
+  <!-- <====== FIM [HTML-04] TELA: APRESENTAÇÃO DO CASAL ======> -->
 
-  <!-- CHALÉ ONLINE: convite e "quem é você" -->
+  <!-- <============================================================>
+       [HTML-05] TELA: CHALÉ ONLINE (CONVITE E "QUEM É VOCÊ")
+       <============================================================> -->
   <section id="screen-online" class="screen">
     <div class="paper-panel online-panel">
       <p class="eyebrow">chalé online</p>
@@ -93,19 +131,77 @@
       </div>
     </div>
   </section>
+  <!-- <====== FIM [HTML-05] TELA: CHALÉ ONLINE (CONVITE E "QUEM É VOCÊ") ======> -->
 
-  <!-- JOGO -->
+  <!-- <============================================================>
+       [HTML-06] TELA: JOGO
+       <============================================================> -->
   <section id="screen-game" class="screen">
+
+    <!-- <=== [HTML-06.1] Cenário (canvas do jogo e balões de conversa) ===> -->
     <canvas id="game-canvas"></canvas>
 
+    <!-- balões de conversa: o JavaScript põe cada um acima do personagem que falou -->
+    <div id="bubbles" class="bubbles" aria-live="polite"></div>
+
+    <!-- <=== [HTML-06.2] Barra superior: relógio, cômodo atual e status online ===> -->
     <div class="hud hud-top">
       <div class="hud-left">
-        <div class="hud-clock" id="hud-clock">--:--</div>
-        <div id="hud-online" class="hud-online" hidden>
-          <i class="dot"></i><span id="hud-online-text"></span>
-          <button id="btn-invite" class="hud-btn small">convidar</button>
+        <div class="hud-row">
+          <div class="hud-clock" id="hud-clock">--:--</div>
+          <div class="hud-room" id="hud-room" aria-live="polite"></div>
+          <div id="hud-online" class="hud-online" hidden>
+            <i class="dot"></i><span id="hud-online-text"></span>
+            <button id="btn-invite" class="hud-btn small">convidar</button>
+          </div>
+        </div>
+
+        <!-- <=== [HTML-06.3] Conversa e voz (só no chalé online) ===> -->
+        <div id="comms" class="comms" hidden>
+          <div class="comms-bar">
+            <button id="btn-chat" class="hud-btn comm-btn" type="button" aria-expanded="false" aria-controls="chat-panel">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v9H7l-3 3v-3H1z"/></svg>
+              <span>conversa</span>
+            </button>
+            <button id="btn-voice" class="hud-btn comm-btn" type="button" aria-expanded="false" aria-controls="voice-panel">
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h3l4-3v10l-4-3H1zM10 5h1v6h-1zM12 3h1v10h-1z"/></svg>
+              <span id="voice-label">voz</span><i class="live-dot" aria-hidden="true"></i>
+            </button>
+            <button id="btn-mic" class="hud-btn comm-btn mic" type="button" aria-pressed="true" aria-label="Silenciar microfone" title="Microfone" hidden>
+              <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4v8H6zM3 7h1v3h1v1h6v-1h1V7h1v3h-1v2H9v1h2v1H5v-1h2v-1H4v-2H3z"/><path class="slash" d="M2 2l12 12" /></svg>
+            </button>
+            <span id="comms-speaking" class="speaking-note" hidden><i></i><i></i><i></i><span></span></span>
+          </div>
+
+          <section id="chat-panel" class="comm-panel chat-panel" aria-label="Conversa" aria-hidden="true" inert>
+            <form id="chat-form" class="chat-form" autocomplete="off">
+              <input id="chat-input" type="text" maxlength="160" placeholder="Diga algo…" aria-label="Mensagem" enterkeyhint="send">
+              <button type="submit" class="chat-send">enviar</button>
+              <button id="btn-chat-min" class="comm-x" type="button" aria-label="Minimizar a conversa" title="Minimizar">–</button>
+              <span id="chat-count" class="chat-count" hidden></span>
+            </form>
+          </section>
+
+          <section id="voice-panel" class="comm-panel voice-panel" aria-label="Voz" aria-hidden="true" inert>
+            <header class="comm-head">
+              <h3>Voz</h3>
+              <button id="btn-voice-min" class="comm-x" type="button" aria-label="Fechar o painel de voz" title="Fechar">–</button>
+            </header>
+            <p id="voice-status" class="voice-status" role="status"></p>
+            <ul class="voice-who">
+              <li data-s="0"><i class="vdot"></i><span class="vname"></span><em class="vstate"></em></li>
+              <li data-s="1"><i class="vdot"></i><span class="vname"></span><em class="vstate"></em></li>
+            </ul>
+            <label id="voice-vol-row" class="voice-vol">Volume de quem fala com você
+              <input id="voice-vol" type="range" min="0" max="100" value="100" aria-label="Volume da voz recebida">
+            </label>
+            <p id="voice-vol-note" class="voice-note" hidden>Neste aparelho o volume é pelos botões do próprio celular.</p>
+            <button id="btn-voice-toggle" class="chat-send voice-main" type="button">Entrar na voz</button>
+          </section>
         </div>
       </div>
+
+      <!-- <=== [HTML-06.4] Botões do topo e painel de som ===> -->
       <div class="hud-buttons">
         <button id="btn-sound" class="hud-btn" aria-expanded="false">som</button>
         <button id="btn-help" class="hud-btn">controles</button>
@@ -120,14 +216,17 @@
       </div>
     </div>
 
+    <!-- <=== [HTML-06.5] Dica de controles (teclado) ===> -->
     <div id="controls-hint" class="controls-hint">
       <div><b id="hint-name-1"></b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar · <kbd>E</kbd> interagir</div>
       <div><b id="hint-name-2"></b> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> andar · <kbd>Enter</kbd> interagir</div>
       <div class="hint-online"><b id="hint-me"></b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas andar · <kbd>E</kbd> interagir</div>
     </div>
 
+    <!-- <=== [HTML-06.6] Aviso na tela (toast) ===> -->
     <div id="toast" class="toast" role="status"><p></p></div>
 
+    <!-- <=== [HTML-06.7] Controles de toque (celular) ===> -->
     <div id="touch-controls" class="touch-controls">
       <div class="pad" data-player="0">
         <span class="pad-name"></span>
@@ -151,7 +250,7 @@
       </div>
     </div>
 
-    <!-- MURAL DE SONHOS -->
+    <!-- <=== [HTML-06.8] Mural de sonhos (dentro da tela do jogo) ===> -->
     <div id="mural" class="overlay" aria-hidden="true">
       <div class="board">
         <header class="board-head">
@@ -204,8 +303,23 @@
       </div>
     </div>
   </section>
+  <!-- <====== FIM [HTML-06] TELA: JOGO ======> -->
 
+  <!-- <============================================================>
+       [HTML-07] SCRIPTS
+       <============================================================> -->
   <script src="supabase.js"></script>
+  <!-- a casa: lista de sprites definitivos, geometria e dados de cada cômodo (rooms/README.md) -->
+  <script src="assets/manifest.js"></script>
+  <script src="rooms/world.js"></script>
+  <script src="rooms/sala.js"></script>
+  <script src="rooms/cozinha.js"></script>
+  <script src="rooms/quarto.js"></script>
+  <script src="rooms/banheiro.js"></script>
+  <script src="rooms/escritorio.js"></script>
+  <script src="rooms/varanda.js"></script>
+  <script src="rooms/paint.js"></script>
   <script src="app.js"></script>
+  <!-- <====== FIM [HTML-07] SCRIPTS ======> -->
 </body>
 </html>

@@ -1,6 +1,72 @@
-/* =========================================================
-   NOSSO CHALÉ — estilos
-   ========================================================= */
+/* <------------------------------------------------------------------------>
+   ARQUIVO: style.css
+   NOSSO CHALÉ: estilos do jogo (cores, telas, botões, mural, conversa, celular).
+
+   MAPA DESTE ARQUIVO (procure com Ctrl+F, ex.: [CSS-05])
+   [CSS-01] BASE: VARIÁVEIS, REINÍCIO E TELAS
+         [CSS-01.1] Variáveis de cor e fonte (:root)
+         [CSS-01.2] Reinício e corpo da página
+         [CSS-01.3] Telas (.screen)
+   [CSS-02] TELA INICIAL
+         [CSS-02.1] Cena, título e botões da tela inicial
+   [CSS-03] BOTÕES DE MADEIRA
+         [CSS-03.1] Botão de madeira (.wood-btn)
+         [CSS-03.2] Contorno de foco (teclado)
+   [CSS-04] CRIADOR DE PERSONAGENS
+         [CSS-04.1] Fundo das telas e painel de papel
+         [CSS-04.2] Estrutura do criador (.creator)
+         [CSS-04.3] Prévia, botões pequenos e campo de nome
+         [CSS-04.4] Opções: cores e estilos
+         [CSS-04.5] Rodapé do criador e botões
+   [CSS-05] TELA DO CASAL E CARTÕES DE PERSONAGEM
+         [CSS-05.1] Painel do casal (.couple)
+         [CSS-05.2] Cartões de personagem (.model-card)
+         [CSS-05.3] Texto e botões do casal
+   [CSS-06] JOGO: TELA, BARRA SUPERIOR (HUD) E AVISOS
+         [CSS-06.1] Tela e canvas do jogo
+         [CSS-06.2] Barra superior: relógio e botões (.hud-top)
+         [CSS-06.3] Painel de som (.sound-panel)
+         [CSS-06.4] Dica de controles e teclas (.controls-hint, kbd)
+         [CSS-06.5] Aviso na tela (.toast)
+   [CSS-07] CONTROLES DE TOQUE
+         [CSS-07.1] Área dos controles
+         [CSS-07.2] Direcional (.pad, .dpad)
+   [CSS-08] MURAL DE SONHOS
+         [CSS-08.1] Fundo escuro do mural (.overlay)
+         [CSS-08.2] Quadro de madeira e cabeçalho (.board)
+         [CSS-08.3] Colunas e botão de adicionar (.col)
+         [CSS-08.4] Bilhetes (.note)
+         [CSS-08.5] Selo de realizado (.seal)
+   [CSS-09] CARTA (FORMULÁRIO) E CONFIRMAÇÃO
+         [CSS-09.1] Fundo e papel da carta (.letter-wrap, .letter)
+         [CSS-09.2] Campos do formulário
+         [CSS-09.3] Botões de tinta (.ink-btn)
+   [CSS-10] ONLINE: CONVITE E STATUS NO HUD
+         [CSS-10.1] Painel do convite (.online-panel, .invite)
+         [CSS-10.2] Status online no HUD (.hud-left, .hud-online)
+         [CSS-10.3] Dica e toque no modo online
+   [CSS-11] CONVERSA: BALÕES DE TEXTO E VOZ
+         [CSS-11.1] Botões de conversa, voz e microfone
+         [CSS-11.2] Aviso de quem está falando (.speaking-note)
+         [CSS-11.3] Painéis que abrem e fecham (.comm-panel)
+         [CSS-11.4] Balões de fala sobre os personagens (.bubble)
+         [CSS-11.5] Chat: campo de envio
+         [CSS-11.6] Voz: status, participantes e volume
+   [CSS-12] RESPONSIVO E MOVIMENTO REDUZIDO
+         [CSS-12.1] Telas até 860px de largura
+         [CSS-12.2] Telas até 720px de largura
+         [CSS-12.3] Telas baixas (até 600px de altura)
+         [CSS-12.4] Menos movimento (prefers-reduced-motion)
+   <------------------------------------------------------------------------> */
+/* <------------------------------------------------------------------------>
+   [CSS-01] BASE: VARIÁVEIS, REINÍCIO E TELAS
+   O que faz: Cores e fontes do jogo (variáveis), reinício dos estilos do
+              navegador, fundo da página e o comportamento de mostrar e
+              esconder cada tela (.screen).
+   Para alterar: Paleta em :root (--wood, --honey, --paper...) e fontes
+                 (--serif, --mono): mudam o visual do jogo todo.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-01.1] Variáveis de cor e fonte (:root) ---> */
 :root {
   --bark: #2b1a12;
   --wood: #4a2c1d;
@@ -14,6 +80,7 @@
   --mono: "Courier New", ui-monospace, monospace;
 }
 
+/* <--- [CSS-01.2] Reinício e corpo da página ---> */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 
@@ -28,6 +95,7 @@ html, body {
 
 canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 
+/* <--- [CSS-01.3] Telas (.screen) ---> */
 .screen {
   position: fixed; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -35,8 +103,15 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
   transition: opacity .6s ease, visibility 0s linear .6s;
 }
 .screen.active { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+/* <------ FIM [CSS-01] BASE: VARIÁVEIS, REINÍCIO E TELAS ------> */
 
-/* ---------- Tela inicial ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-02] TELA INICIAL
+   O que faz: Título, subtítulo, ornamento e botões da tela inicial.
+   Para alterar: Tamanho do título em .title-content h1; espaçamentos e textos
+                 de apoio.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-02.1] Cena, título e botões da tela inicial ---> */
 #title-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .title-content {
   position: relative; text-align: center; padding: 24px;
@@ -51,8 +126,16 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 }
 .subtitle { font-size: clamp(17px, 2.2vw, 24px); color: #e3c995; }
 .title-buttons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+/* <------ FIM [CSS-02] TELA INICIAL ------> */
 
-/* ---------- Botões de madeira ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-03] BOTÕES DE MADEIRA
+   O que faz: Aparência dos botões grandes de madeira (.wood-btn) e do
+              contorno de foco quando se navega pelo teclado.
+   Para alterar: Cores e sombras em .wood-btn (e .wood-btn.ghost, a versão
+                 mais escura).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-03.1] Botão de madeira (.wood-btn) ---> */
 .wood-btn {
   font-family: var(--serif); font-size: 19px; letter-spacing: .03em;
   color: #f7e6bf; cursor: pointer;
@@ -66,11 +149,22 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 .wood-btn:hover { background: #7c4a27; }
 .wood-btn:active { transform: translateY(4px); box-shadow: inset 0 3px 0 #91603a, inset 0 -4px 0 #472715, 0 1px 0 #1d100a; }
 .wood-btn.ghost { background: #3e2518; box-shadow: inset 0 3px 0 #5b3823, inset 0 -4px 0 #28160d, 0 5px 0 #1d100a; }
+
+/* <--- [CSS-03.2] Contorno de foco (teclado) ---> */
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--honey); outline-offset: 2px;
 }
+/* <------ FIM [CSS-03] BOTÕES DE MADEIRA ------> */
 
-/* ---------- Criador ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-04] CRIADOR DE PERSONAGENS
+   O que faz: Painel de papel e layout da tela de criação: prévia do
+              personagem, nome, opções de modelo e rodapé com botões.
+   Para alterar: Tamanho do painel em .creator e grade em .creator-body;
+                 botões pequenos em .small-btn (também usados no convite
+                 online).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-04.1] Fundo das telas e painel de papel ---> */
 #screen-creator, #screen-couple {
   background: radial-gradient(ellipse at 50% 40%, #4a2a19 0%, #1d100a 80%);
   padding: 12px;
@@ -86,6 +180,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .paper-panel h2 { font-weight: 600; font-style: italic; font-size: clamp(26px, 4vw, 36px); }
 .eyebrow { font-size: 14px; letter-spacing: .25em; text-transform: uppercase; color: #8a5a30; }
+
+/* <--- [CSS-04.2] Estrutura do criador (.creator) ---> */
 .creator {
   width: min(920px, 100%); max-height: calc(100dvh - 30px);
   display: flex; flex-direction: column;
@@ -95,6 +191,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: grid; grid-template-columns: 270px 1fr; gap: 26px;
   min-height: 0; flex: 1;
 }
+
+/* <--- [CSS-04.3] Prévia, botões pequenos e campo de nome ---> */
 .preview-col { display: flex; flex-direction: column; gap: 12px; }
 .preview-frame {
   background: linear-gradient(#5a3522 0 68%, #7d5031 68% 100%);
@@ -119,6 +217,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .name-field input.shake { animation: shake .35s; border-bottom-color: #a33b22; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
+/* <--- [CSS-04.4] Opções: cores e estilos ---> */
 .options-col { overflow-y: auto; padding-right: 8px; min-height: 0; max-height: 52vh; }
 .opt-group { margin-bottom: 16px; }
 .opt-group h4 {
@@ -138,14 +237,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border: 2px solid #a9824f; border-radius: 3px;
 }
 .chip.on { background: #6b3f23; color: #f7e6bf; border-color: var(--bark); }
+
+/* <--- [CSS-04.5] Rodapé do criador e botões ---> */
 .creator-foot, .couple-buttons {
   flex-wrap: wrap;
   display: flex; justify-content: space-between; gap: 12px; margin-top: 18px;
 }
+/* <------ FIM [CSS-04] CRIADOR DE PERSONAGENS ------> */
 
+/* <------------------------------------------------------------------------>
+   [CSS-05] TELA DO CASAL E CARTÕES DE PERSONAGEM
+   O que faz: Tela "era uma vez" com os dois personagens e os cartões de
+              personagem (usados também na escolha "Quem é você?" do online).
+   Para alterar: .couple (painel do casal) e .model-card (cartões de
+                 personagem).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-05.1] Painel do casal (.couple) ---> */
 .couple { text-align: center; width: min(620px, 100%); }
 .preview-frame.wide { margin: 16px auto; }
 #couple-canvas { width: 100%; max-width: 380px; aspect-ratio: 200/166; image-rendering: auto; }
+
+/* <--- [CSS-05.2] Cartões de personagem (.model-card) ---> */
 .model-list { display: flex; gap: 14px; flex-wrap: wrap; }
 .model-card {
   display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
@@ -158,13 +270,24 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .model-card canvas { width: 120px; height: 160px; }
 .model-card.on { border-color: var(--ember); outline: 3px solid var(--ember); outline-offset: 2px; }
 .model-card:hover { border-color: var(--honey); }
+
+/* <--- [CSS-05.3] Texto e botões do casal ---> */
 .couple-text { font-size: 20px; font-style: italic; }
 .couple-buttons { justify-content: center; flex-wrap: wrap; }
+/* <------ FIM [CSS-05] TELA DO CASAL E CARTÕES DE PERSONAGEM ------> */
 
-/* ---------- Jogo ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-06] JOGO: TELA, BARRA SUPERIOR (HUD) E AVISOS
+   O que faz: Tela do jogo, barra superior (relógio e botões), painel de som,
+              dica de teclas e aviso na tela (toast).
+   Para alterar: Posição e cor dos botões em .hud-btn; dica de teclas em
+                 .controls-hint; aviso em .toast.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-06.1] Tela e canvas do jogo ---> */
 #screen-game { background: #120b08; }
 #game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
+/* <--- [CSS-06.2] Barra superior: relógio e botões (.hud-top) ---> */
 .hud-top {
   position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px;
   display: flex; justify-content: space-between; align-items: flex-start;
@@ -180,6 +303,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .hud-buttons { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .hud-btn { font-family: var(--serif); font-size: 16px; padding: 6px 12px; cursor: pointer; }
 .hud-btn:hover { background: #4a2c1d; }
+
+/* <--- [CSS-06.3] Painel de som (.sound-panel) ---> */
 .sound-panel {
   position: absolute; right: 0; top: 46px; width: 210px;
   display: flex; flex-direction: column; gap: 8px; padding: 14px;
@@ -189,6 +314,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .sound-panel input[type=range] { width: 100%; accent-color: var(--ember); }
 .sound-panel input[type=checkbox] { accent-color: var(--ember); width: 17px; height: 17px; vertical-align: -2px; }
 
+/* <--- [CSS-06.4] Dica de controles e teclas (.controls-hint, kbd) ---> */
 .controls-hint {
   position: absolute; left: 12px; bottom: 12px; z-index: 4;
   display: flex; flex-direction: column; gap: 6px;
@@ -206,6 +332,7 @@ kbd {
   border-radius: 3px; box-shadow: 0 2px 0 #8a6a40;
 }
 
+/* <--- [CSS-06.5] Aviso na tela (.toast) ---> */
 .toast {
   position: absolute; left: 50%; top: 62px; z-index: 6;
   width: min(460px, calc(100% - 32px));
@@ -221,8 +348,16 @@ kbd {
   border: 3px solid var(--bark); border-radius: 5px;
   box-shadow: inset 0 0 25px rgba(110,65,20,.3), 0 8px 20px rgba(0,0,0,.5);
 }
+/* <------ FIM [CSS-06] JOGO: TELA, BARRA SUPERIOR (HUD) E AVISOS ------> */
 
-/* ---------- Controles de toque ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-07] CONTROLES DE TOQUE
+   O que faz: Setas na tela para celular e tablet (aparecem só quando o body
+              tem a classe touch).
+   Para alterar: Tamanho e cor dos botões em .dpad (e no bloco responsivo,
+                 CSS-12).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-07.1] Área dos controles ---> */
 .touch-controls { display: none; }
 body.touch .touch-controls {
   display: flex; justify-content: space-between; align-items: flex-end;
@@ -231,6 +366,8 @@ body.touch .touch-controls {
   bottom: max(10px, env(safe-area-inset-bottom));
 }
 body.touch .controls-hint { display: none; }
+
+/* <--- [CSS-07.2] Direcional (.pad, .dpad) ---> */
 .pad { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pad-name {
   font-size: 15px; color: var(--honey); background: rgba(43,26,18,.8);
@@ -252,8 +389,16 @@ body.touch .controls-hint { display: none; }
 .dpad [data-dir=left] { grid-area: left; }
 .dpad [data-dir=right] { grid-area: right; }
 .dpad .act { grid-area: act; border-radius: 50%; font-family: var(--serif); font-weight: 700; font-size: 21px; }
+/* <------ FIM [CSS-07] CONTROLES DE TOQUE ------> */
 
-/* ---------- Mural ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-08] MURAL DE SONHOS
+   O que faz: Quadro de madeira com as colunas e os bilhetes (notas) afixados
+              nele.
+   Para alterar: Cores do quadro em .board; aparência dos bilhetes em .note;
+                 selo de "realizado" em .seal.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-08.1] Fundo escuro do mural (.overlay) ---> */
 .overlay {
   position: absolute; inset: 0; z-index: 10;
   display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -262,6 +407,8 @@ body.touch .controls-hint { display: none; }
   transition: opacity .35s ease, visibility 0s linear .35s;
 }
 .overlay.open { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+
+/* <--- [CSS-08.2] Quadro de madeira e cabeçalho (.board) ---> */
 .board {
   width: min(1180px, 100%); height: min(780px, 100%);
   display: flex; flex-direction: column;
@@ -296,6 +443,8 @@ body.touch .controls-hint { display: none; }
   flex: 1; min-height: 0;
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
 }
+
+/* <--- [CSS-08.3] Colunas e botão de adicionar (.col) ---> */
 .col {
   display: flex; flex-direction: column; min-height: 0;
   border-radius: 5px; padding: 10px 8px 8px;
@@ -320,6 +469,7 @@ body.touch .controls-hint { display: none; }
 }
 .empty { text-align: center; color: #f3dfb4; opacity: .75; font-style: italic; padding: 24px 10px; }
 
+/* <--- [CSS-08.4] Bilhetes (.note) ---> */
 .note {
   position: relative; color: var(--ink);
   padding: 22px 14px 10px;
@@ -354,6 +504,8 @@ body.touch .controls-hint { display: none; }
 }
 .note-actions button:hover { background: rgba(90,50,20,.12); border-color: rgba(90,50,20,.25); }
 .note.done h4 { text-decoration: line-through; text-decoration-color: rgba(140,40,20,.55); }
+
+/* <--- [CSS-08.5] Selo de realizado (.seal) ---> */
 .seal {
   position: absolute; right: -7px; top: -11px; width: 54px; height: 54px;
   border-radius: 46% 52% 48% 54%;
@@ -364,8 +516,15 @@ body.touch .controls-hint { display: none; }
   animation: stamp .55s ease;
 }
 @keyframes stamp { from { opacity: 0; transform: rotate(-12deg) scale(2); } }
+/* <------ FIM [CSS-08] MURAL DE SONHOS ------> */
 
-/* carta (formulário) */
+/* <------------------------------------------------------------------------>
+   [CSS-09] CARTA (FORMULÁRIO) E CONFIRMAÇÃO
+   O que faz: Janelinha de papel para criar ou editar um sonho e a confirmação
+              de excluir.
+   Para alterar: .letter (o papel) e .ink-btn (botões de tinta).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-09.1] Fundo e papel da carta (.letter-wrap, .letter) ---> */
 .letter-wrap {
   position: absolute; inset: 0; z-index: 2;
   display: flex; align-items: center; justify-content: center; padding: 14px;
@@ -387,6 +546,8 @@ body.touch .controls-hint { display: none; }
   transform: rotate(-.6deg);
 }
 .letter.small { width: min(360px, 100%); text-align: center; }
+
+/* <--- [CSS-09.2] Campos do formulário ---> */
 .letter h3 { text-align: center; font-size: 26px; font-style: italic; font-weight: 600; }
 .letter label { display: flex; flex-direction: column; gap: 3px; font-size: 16px; font-style: italic; min-width: 0; }
 .letter input, .letter textarea, .letter select {
@@ -398,6 +559,8 @@ body.touch .controls-hint { display: none; }
 .letter textarea { resize: vertical; }
 .letter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-error { color: #8d2a1a; font-size: 15px; font-style: italic; min-height: 1em; }
+
+/* <--- [CSS-09.3] Botões de tinta (.ink-btn) ---> */
 .letter-buttons { display: flex; justify-content: space-between; gap: 10px; }
 .ink-btn {
   font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--ink); cursor: pointer;
@@ -405,8 +568,17 @@ body.touch .controls-hint { display: none; }
   border-radius: 40% 6px 45% 6px / 6px 45% 6px 40%; padding: 9px 16px;
 }
 .ink-btn.strong { background: #7d2e1d; border-color: #4d180d; color: #f7e3c0; }
+/* <------ FIM [CSS-09] CARTA (FORMULÁRIO) E CONFIRMAÇÃO ------> */
 
-/* ---------- Online ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-10] ONLINE: CONVITE E STATUS NO HUD
+   O que faz: Tela do convite online ("Quem é você?"), a etiqueta "fulano está
+              no chalé" no topo do jogo e ajustes de dica e toque no modo
+              online.
+   Para alterar: .online-panel e .invite (tela do convite); .hud-online
+                 (etiqueta de status).
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-10.1] Painel do convite (.online-panel, .invite) ---> */
 .online-panel { text-align: center; width: min(620px, 100%); max-height: calc(100dvh - 24px); overflow-y: auto; }
 .invite { margin: 14px 0 4px; font-size: 17px; }
 .invite-row { display: flex; gap: 8px; margin-top: 6px; }
@@ -419,7 +591,10 @@ body.touch .controls-hint { display: none; }
 .who-q { font-size: 19px; font-style: italic; margin: 14px 0 8px; }
 .who-list { justify-content: center; }
 .title-error { margin-top: 14px; color: #ffd0b8; text-shadow: 0 1px 0 #000; }
-.hud-left { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+
+/* <--- [CSS-10.2] Status online no HUD (.hud-left, .hud-online) ---> */
+.hud-left { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.hud-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
 .hud-online {
   display: flex; align-items: center; gap: 8px; font-size: 16px; color: #f0d9a8;
   background: rgba(43,26,18,.88); border: 2px solid #7a4e30; border-radius: 4px;
@@ -428,12 +603,176 @@ body.touch .controls-hint { display: none; }
 .hud-online .dot { width: 9px; height: 9px; border-radius: 50%; background: #9a8a7a; }
 .hud-online.here .dot { background: #8fd06a; box-shadow: 0 0 6px #8fd06a; }
 .hud-btn.small { font-size: 14px; padding: 3px 8px; box-shadow: none; }
+/* cômodo em que você está (e onde o outro está, se for outro) */
+.hud-room {
+  font-size: 16px; color: #f0d9a8; padding: 6px 12px;
+  background: rgba(43,26,18,.88); border: 2px solid #7a4e30; border-radius: 4px;
+  box-shadow: 0 3px 0 rgba(0,0,0,.45);
+}
+.hud-room:empty { display: none; }
+
+/* <--- [CSS-10.3] Dica e toque no modo online ---> */
 .hint-online { display: none; }
 body.online .controls-hint > div { display: none; }
 body.online .controls-hint > .hint-online { display: block; }
 body.touch.online .touch-controls .pad-off { visibility: hidden; }
+/* <------ FIM [CSS-10] ONLINE: CONVITE E STATUS NO HUD ------> */
 
-/* ---------- Responsivo ---------- */
+/* <------------------------------------------------------------------------>
+   [CSS-11] CONVERSA: BALÕES DE TEXTO E VOZ
+   O que faz: Botões e painéis do chat e da voz (só aparecem no modo online) e
+              os balões de fala que aparecem sobre os personagens.
+   Para alterar: Cores de cada jogador em --c0 e --c1 (dentro de .comms);
+                 tamanho do painel em .comm-panel; aparência dos balões em
+                 .bubble (cores --bg e --bd, largura máxima em .bubble-stack);
+                 indicadores de voz em .voice-who.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-11.1] Botões de conversa, voz e microfone ---> */
+.comms { --c0: #e6a652; --c1: #9fd0a4; position: relative; max-width: 100%; }
+.comms-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.comm-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.comm-btn .ico { width: 16px; height: 16px; fill: currentColor; shape-rendering: crispEdges; flex: none; }
+.comm-btn[aria-expanded="true"] { background: #4a2c1d; border-color: var(--honey); }
+@keyframes nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-2px); } 90% { transform: translateY(1px); } }
+
+.live-dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: #9a8a7a; }
+#btn-voice[data-state="connected"] .live-dot { display: block; background: #8fd06a; box-shadow: 0 0 6px #8fd06a; }
+#btn-voice[data-state="connecting"] .live-dot, #btn-voice[data-state="reconnecting"] .live-dot,
+#btn-voice[data-state="waiting"] .live-dot { display: block; background: var(--honey); animation: blink 1.1s ease-in-out infinite; }
+#btn-voice[data-state="failed"] .live-dot { display: block; background: #d0583a; }
+#btn-voice.invited { border-color: var(--honey); animation: nudge 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+.comm-btn.mic .slash { display: none; stroke: currentColor; stroke-width: 2; fill: none; }
+.comm-btn.mic.muted { background: #5a2a1c; border-color: #b85c28; color: #ffd9c4; }
+.comm-btn.mic.muted .slash { display: block; }
+.comm-btn.mic.nomic { opacity: .75; border-style: dashed; }
+.comm-btn.mic.talking { border-color: #8fd06a; box-shadow: 0 0 0 3px rgba(143,208,106,.35), 0 3px 0 rgba(0,0,0,.45); }
+
+/* <--- [CSS-11.2] Aviso de quem está falando (.speaking-note) ---> */
+.speaking-note {
+  display: inline-flex; align-items: center; gap: 3px; padding: 4px 9px 4px 8px;
+  font-size: 14px; font-style: italic; color: #f0d9a8;
+  background: rgba(43,26,18,.88); border: 2px solid #7a4e30; border-radius: 4px;
+  max-width: 190px; animation: fade-in .25s ease;
+}
+.speaking-note i { width: 3px; height: 10px; background: #8fd06a; border-radius: 1px; animation: bars .8s ease-in-out infinite; }
+.speaking-note i:nth-child(2) { animation-delay: .15s; }
+.speaking-note i:nth-child(3) { animation-delay: .3s; }
+.speaking-note span { margin-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes bars { 50% { transform: scaleY(.35); } }
+@keyframes fade-in { from { opacity: 0; transform: translateY(-3px); } }
+
+/* <--- [CSS-11.3] Painéis que abrem e fecham (.comm-panel) ---> */
+.comm-panel {
+  position: absolute; left: 0; top: calc(100% + 7px); z-index: 7;
+  width: min(330px, calc(100vw - 20px));
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 10px 11px;
+  color: #efe0c2; font-size: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 9px),
+    rgba(43,26,18,.97);
+  border: 2px solid #7a4e30; border-radius: 5px;
+  box-shadow: inset 0 0 0 2px #1d100a, 0 10px 24px rgba(0,0,0,.55);
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.97); transform-origin: 14% 0;
+  transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+}
+.comm-panel.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .22s ease; }
+.comm-head { display: flex; align-items: center; justify-content: space-between; }
+.comm-head h3 { font-size: 17px; font-style: italic; font-weight: 600; color: var(--honey); letter-spacing: .04em; }
+.comm-x {
+  width: 26px; height: 24px; line-height: 20px; cursor: pointer; font: 700 18px var(--serif); color: #f0d9a8;
+  background: #4a2c1d; border: 2px solid #7a4e30; border-radius: 3px;
+}
+.comm-x:hover { background: #6b3f23; }
+
+/* <--- [CSS-11.4] Balões de fala sobre os personagens (.bubble) ---> */
+/* #bubbles cobre o jogo inteiro e não captura cliques; cada jogador tem uma pilha (.bubble-stack)
+   que o JavaScript move com translate() para ficar acima da cabeça do personagem. */
+.bubbles { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.bubble-stack {
+  --bg: #2b1a12; --bd: #b7873f; --tail: 0px;
+  position: absolute; left: 0; top: 0; width: max-content; max-width: min(230px, calc(100vw - 16px));
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding-bottom: 8px; will-change: transform;
+}
+.bubble-stack.s1 { --bd: #6f9a7e; }
+.bubble {
+  max-width: 100%; padding: 6px 10px 7px; box-sizing: border-box;
+  font: 600 15px/1.25 var(--serif); color: #f7e6bf; text-align: center;
+  overflow-wrap: anywhere; white-space: pre-wrap;
+  background: var(--bg);
+  /* borda de pixel de 2px só nos quatro lados: os cantos ficam "cortados" */
+  box-shadow: 0 -2px 0 0 var(--bd), 0 2px 0 0 var(--bd), -2px 0 0 0 var(--bd), 2px 0 0 0 var(--bd);
+  transform-origin: 50% 100%;
+  animation: bubble-in .22s cubic-bezier(.2, .9, .3, 1.2);
+}
+.bubble.out { animation: bubble-out .36s ease-in forwards; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.85); } }
+@keyframes bubble-out { to { opacity: 0; transform: translateY(-8px) scale(.96); } }
+/* a ponta: triângulo de pixels (quadrados de 2px) que aponta para o personagem */
+.bubble-stack::after {
+  content: ""; position: absolute; bottom: 6px; left: calc(50% + var(--tail) - 6px);
+  width: 2px; height: 2px; background: var(--bg);
+  box-shadow:
+    2px 0 0 var(--bg), 4px 0 0 var(--bg), 6px 0 0 var(--bg), 8px 0 0 var(--bg), 10px 0 0 var(--bg),
+    0 2px 0 var(--bd), 2px 2px 0 var(--bg), 4px 2px 0 var(--bg), 6px 2px 0 var(--bg), 8px 2px 0 var(--bg), 10px 2px 0 var(--bd),
+    2px 4px 0 var(--bd), 4px 4px 0 var(--bg), 6px 4px 0 var(--bg), 8px 4px 0 var(--bd),
+    4px 6px 0 var(--bd), 6px 6px 0 var(--bd);
+}
+/* só para leitores de tela: quem falou */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* <--- [CSS-11.5] Chat: campo de envio ---> */
+.chat-form { position: relative; display: flex; gap: 6px; }
+.chat-form input {
+  flex: 1; min-width: 0; font: 17px var(--serif); color: var(--ink);
+  background: var(--cream); border: 2px solid #8a5a30; border-radius: 3px; padding: 6px 8px;
+}
+.chat-form input::placeholder { color: #8a7352; font-style: italic; }
+.chat-form input.shake { animation: shake .35s; }
+.chat-send {
+  font: 16px var(--serif); color: #f7e6bf; cursor: pointer; padding: 5px 12px;
+  background: #6b3f23; border: 2px solid #2b1a12; border-radius: 3px;
+  box-shadow: inset 0 2px 0 #91603a, inset 0 -3px 0 #472715, 0 3px 0 #1d100a;
+}
+.chat-send:hover { background: #7c4a27; }
+.chat-send:active { transform: translateY(2px); box-shadow: inset 0 2px 0 #91603a, inset 0 -3px 0 #472715, 0 1px 0 #1d100a; }
+.chat-send:disabled { opacity: .55; cursor: default; }
+.chat-count { position: absolute; right: 74px; top: -17px; font: 11px var(--mono); color: #c9a56a; }
+.chat-count.max { color: #ff9c7a; }
+.chat-form .comm-x { height: auto; flex: none; }
+
+/* <--- [CSS-11.6] Voz: status, participantes e volume ---> */
+.voice-status { font-size: 16px; font-style: italic; color: #e6cc98; min-height: 1.3em; }
+.voice-who { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.voice-who li {
+  display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+  background: rgba(20,10,6,.5); border: 1px solid rgba(240,192,105,.18); border-radius: 3px;
+}
+.voice-who .vname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.voice-who li[data-s="0"] .vname { color: var(--c0); }
+.voice-who li[data-s="1"] .vname { color: var(--c1); }
+.voice-who .vstate { font-size: 14px; color: #b99d73; }
+.vdot { width: 10px; height: 10px; border-radius: 50%; background: #5d4a38; flex: none; }
+.voice-who li.live .vdot { background: #8fd06a; }
+.voice-who li.muted .vdot { background: #b85c28; }
+.voice-who li.talking .vdot { background: #8fd06a; animation: talk 0.7s ease-in-out infinite; }
+@keyframes talk { 0%, 100% { box-shadow: 0 0 0 0 rgba(143,208,106,.7); } 50% { box-shadow: 0 0 0 6px rgba(143,208,106,0); } }
+.voice-vol { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: #c9ae80; }
+.voice-vol input { width: 100%; accent-color: var(--ember); }
+.voice-note { font-size: 14px; font-style: italic; color: #b99d73; }
+.voice-main { align-self: stretch; padding: 7px 12px; }
+.voice-main.leave { background: #4a2c1d; }
+/* <------ FIM [CSS-11] CONVERSA: BALÕES DE TEXTO E VOZ ------> */
+
+/* <------------------------------------------------------------------------>
+   [CSS-12] RESPONSIVO E MOVIMENTO REDUZIDO
+   O que faz: Ajustes para telas menores e para quem prefere menos animação.
+   Para alterar: Pontos de corte (860px, 720px, altura 600px) e as regras de
+                 cada um.
+   <------------------------------------------------------------------------> */
+/* <--- [CSS-12.1] Telas até 860px de largura ---> */
 @media (max-width: 860px) {
   .board-columns { display: flex; flex-direction: column; overflow-y: auto; }
   .col { min-height: auto; }
@@ -441,6 +780,8 @@ body.touch.online .touch-controls .pad-off { visibility: hidden; }
   .board { border-width: 9px; padding: 10px; }
   .board-close { position: static; margin-top: 8px; }
 }
+
+/* <--- [CSS-12.2] Telas até 720px de largura ---> */
 @media (max-width: 720px) {
   .creator { overflow-y: auto; padding: 16px; display: block; }
   .creator-body { grid-template-columns: 1fr; gap: 16px; }
@@ -448,13 +789,20 @@ body.touch.online .touch-controls .pad-off { visibility: hidden; }
   .options-col { max-height: none; overflow: visible; }
   .letter-row { grid-template-columns: 1fr; }
   .hud-btn { font-size: 14px; padding: 5px 7px; }
+  .comm-panel { font-size: 15px; }
+  .chat-form input { font-size: 16px; }
   .dpad { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
 }
+
+/* <--- [CSS-12.3] Telas baixas (até 600px de altura) ---> */
 @media (max-height: 600px) {
   .creator { overflow-y: auto; display: block; }
   .options-col { max-height: none; overflow: visible; }
   .title-content { margin-top: 2vh; }
 }
+
+/* <--- [CSS-12.4] Menos movimento (prefers-reduced-motion) ---> */
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+/* <------ FIM [CSS-12] RESPONSIVO E MOVIMENTO REDUZIDO ------> */
